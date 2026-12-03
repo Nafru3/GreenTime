@@ -52,7 +52,7 @@ fun ItemApplication(
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(12.dp)
+                    .height(8.dp)
             ) {
                 val greenWidth = (valuePercent.toFloat() / 100) * size.width
                 drawRoundRect(

@@ -95,6 +95,6 @@ class HomeViewModel @Inject constructor(
 
     private companion object {
         const val DAY_MS = 24L * 3_600_000L
-        const val TOP_APPS_COUNT = 5
+        const val TOP_APPS_COUNT = 20
     }
 }

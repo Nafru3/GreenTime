@@ -3,7 +3,8 @@ package com.example.greentime.views.stats
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.PackageManager
-import java.util.Calendar
+//import com.example.greentime.domain.model.AppUsage
+import com.example.greentime.domain.model.TimeRange
 
 data class AppUsage(
     val packageName: String,
@@ -11,76 +12,36 @@ data class AppUsage(
     val timeInMillis: Long
 )
 
-fun getAppLabel(context: Context, packageName: String): String {
-    return try {
-        val pm = context.packageManager
-        val appInfo = pm.getApplicationInfo(packageName, 0)
-        pm.getApplicationLabel(appInfo).toString()
-    } catch (e: PackageManager.NameNotFoundException) {
-        packageName
-    }
-}
-
-fun getTodayAppUsage(context: Context): List<AppUsage> {
-    return getAppUsageForDays(context, 1).firstOrNull() ?: emptyList()
-}
-
 fun getAppUsageForDays(context: Context, numberOfDays: Int): List<List<AppUsage>> {
-    val usageStatsManager =
-        context.getSystemService(Context.USAGE_STATS_SERVICE)
-                as UsageStatsManager
+    val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+    val pm = context.packageManager
+    val installedApps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+        .associate { it.packageName to pm.getApplicationLabel(it).toString() }
 
+    val today = TimeRange.today()
+    val dayMs = 24L * 3_600_000L
     val result = mutableListOf<List<AppUsage>>()
 
     for (i in 0 until numberOfDays) {
-        val startCalendar = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, -i)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
+        val startMs = if (i == 0) today.startMs else today.startMs - i * dayMs
+        val endMs = if (i == 0) System.currentTimeMillis() else today.startMs - (i - 1) * dayMs
 
-        val endCalendar = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, -i)
-            set(Calendar.HOUR_OF_DAY, 23)
-            set(Calendar.MINUTE, 59)
-            set(Calendar.SECOND, 59)
-            set(Calendar.MILLISECOND, 999)
-        }
+        val statsMap = usageStatsManager.queryAndAggregateUsageStats(startMs, endMs)
 
-        val startTime = startCalendar.timeInMillis
-        // Pour aujourd'hui (i = 0), on prend jusqu'à l'heure actuelle
-        val endTime = if (i == 0) System.currentTimeMillis() else endCalendar.timeInMillis
-
-        val stats = usageStatsManager.queryUsageStats(
-            UsageStatsManager.INTERVAL_DAILY,
-            startTime,
-            endTime
-        )
-
-        val dayUsages = stats
-            ?.filter { it.totalTimeInForeground > 0 }
-            ?.map {
+        val dayUsages = installedApps.mapNotNull { (packageName, appName) ->
+            val time = statsMap[packageName]?.totalTimeInForeground ?: 0L
+            if (time > 0) {
                 AppUsage(
-                    packageName = it.packageName,
-                    appName = getAppLabel(context, it.packageName),
-                    timeInMillis = it.totalTimeInForeground
+                    packageName = packageName,
+
+                    appName = appName,
+                    timeInMillis = time
                 )
-            }
-            ?.sortedByDescending { it.timeInMillis } ?: emptyList()
+            } else null
+        }.sortedByDescending { it.timeInMillis }
 
         result.add(dayUsages)
     }
 
     return result
-}
-
-// Convertir les millisecondes en heures et minutes
-fun formatDuration(timeInMillis: Long): String {
-    val totalMinutes = timeInMillis / 60_000
-    val hours = totalMinutes / 60
-    val minutes = totalMinutes % 60
-
-    return "${hours} h ${minutes} min"
 }
