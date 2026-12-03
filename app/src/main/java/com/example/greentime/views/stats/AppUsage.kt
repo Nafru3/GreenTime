@@ -3,14 +3,18 @@ package com.example.greentime.views.stats
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.PackageManager
-//import com.example.greentime.domain.model.AppUsage
+import com.example.greentime.domain.model.AppUsage
 import com.example.greentime.domain.model.TimeRange
 
-data class AppUsage(
-    val packageName: String,
-    val appName: String,
-    val timeInMillis: Long
-)
+fun getAppLabel(context: Context, packageName: String): String {
+    return try {
+        val pm = context.packageManager
+        val appInfo = pm.getApplicationInfo(packageName, 0)
+        pm.getApplicationLabel(appInfo).toString()
+    } catch (e: PackageManager.NameNotFoundException) {
+        packageName
+    }
+}
 
 fun getAppUsageForDays(context: Context, numberOfDays: Int): List<List<AppUsage>> {
     val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -28,17 +32,17 @@ fun getAppUsageForDays(context: Context, numberOfDays: Int): List<List<AppUsage>
 
         val statsMap = usageStatsManager.queryAndAggregateUsageStats(startMs, endMs)
 
-        val dayUsages = installedApps.mapNotNull { (packageName, appName) ->
-            val time = statsMap[packageName]?.totalTimeInForeground ?: 0L
+        val dayUsages = installedApps.mapNotNull { (packageName, _) ->
+            val stats = statsMap[packageName]
+            val time = stats?.totalTimeInForeground ?: 0L
             if (time > 0) {
                 AppUsage(
                     packageName = packageName,
-
-                    appName = appName,
-                    timeInMillis = time
+                    foregroundTimeMs = time,
+                    lastTimeUsed = stats?.lastTimeUsed ?: 0L
                 )
             } else null
-        }.sortedByDescending { it.timeInMillis }
+        }.sortedByDescending { it.foregroundTimeMs }
 
         result.add(dayUsages)
     }

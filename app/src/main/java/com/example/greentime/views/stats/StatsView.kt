@@ -59,7 +59,7 @@ fun StatScreen(
         else -> listOf(12f, 15f, 18f, 14f, 20f, 22f)
     }
 
-    val totalUsage = state.appUsages.sumOf { it.timeInMillis }
+    val totalUsage = state.appUsages.sumOf { it.foregroundTimeMs }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -132,7 +132,8 @@ fun StatScreen(
             }
 
             items(state.appUsages) { appUsage ->
-                val percent = if (totalUsage > 0) (appUsage.timeInMillis.toFloat() / totalUsage * 100).toInt() else 0
+                val percent = if (totalUsage > 0) (appUsage.foregroundTimeMs.toFloat() / totalUsage * 100).toInt() else 0
+                val appName = getAppLabel(context, appUsage.packageName)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -140,7 +141,7 @@ fun StatScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
                 ) {
                     ItemApplication(
-                        name = appUsage.appName,
+                        name = appName,
                         packageName = appUsage.packageName,
                         valuePercent = percent,
                         modifier = Modifier.padding(12.dp)

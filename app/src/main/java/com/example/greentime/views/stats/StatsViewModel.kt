@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.greentime.domain.model.AppUsage
 import com.example.greentime.domain.repository.AppRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -28,11 +29,11 @@ class StatsViewModel @Inject constructor(
             .map { (pkg, list) ->
                 AppUsage(
                     packageName = pkg,
-                    appName = list.first().appName,
-                    timeInMillis = list.sumOf { it.timeInMillis }
+                    foregroundTimeMs = list.sumOf { it.foregroundTimeMs },
+                    lastTimeUsed = list.maxOfOrNull { it.lastTimeUsed } ?: 0L
                 )
             }
-            .sortedByDescending { it.timeInMillis }
+            .sortedByDescending { it.foregroundTimeMs }
 
         _state.update { it.copy(isLoading = false, appUsages = flattenedUsages, usageDays = usagesByDay) }
     }
