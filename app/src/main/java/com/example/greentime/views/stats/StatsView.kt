@@ -1,6 +1,8 @@
 package com.example.greentime.views.stats
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -16,16 +18,22 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.greentime.ui.theme.dark_green
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.greentime.views.components.ItemApplication
 import com.example.greentime.views.components.PeriodTabBar
 import com.example.greentime.views.components.TextType
@@ -36,7 +44,15 @@ import com.patrykandpatrick.vico.compose.chart.Chart
 import com.patrykandpatrick.vico.compose.chart.column.columnChart
 import com.patrykandpatrick.vico.compose.chart.scroll.rememberChartScrollSpec
 import com.patrykandpatrick.vico.compose.component.lineComponent
+import com.patrykandpatrick.vico.compose.component.textComponent
+import com.patrykandpatrick.vico.core.axis.AxisPosition
+import com.patrykandpatrick.vico.core.axis.formatter.AxisValueFormatter
 import com.patrykandpatrick.vico.core.entry.entryModelOf
+import java.util.Locale
+
+private val GreenDark = Color(0xFF1B5E3A)
+private val GreenMid = Color(0xFF2E7D4F)
+private val MintGreen = Color(0xFFA8E0BA)
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Composable
@@ -45,21 +61,31 @@ fun StatScreen(
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val context = LocalContext.current
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val days = when (state.selectedIndex) {
+                    0 -> 7
+                    1 -> 30
+                    2 -> 180
+                    else -> 7
+                }
+                viewModel.loadStats(days)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(Unit) {
-        viewModel.loadStats(context, 7)
+        viewModel.loadStats(7)
     }
 
     val options = listOf("7 jours", "30 jours", "6 mois")
 
-    val data = when (state.selectedIndex) {
-        0 -> listOf(3f, 5f, 2f, 8f, 6f, 4f, 7f)
-        1 -> listOf(4f, 6f, 5f, 7f, 8f, 6f, 9f, 5f, 4f, 7f)
-        else -> listOf(12f, 15f, 18f, 14f, 20f, 22f)
-    }
-
-    val totalUsage = state.appUsages.sumOf { it.foregroundTimeMs }
+    val chartData = if (state.dailyCo2List.isNotEmpty()) state.dailyCo2List else listOf(0f)
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -81,48 +107,80 @@ fun StatScreen(
                     options = options,
                     selectedIndex = state.selectedIndex,
                     onSelect = { index ->
-                        viewModel.setSelectedIndex(context, index)
+                        viewModel.setSelectedIndex(index)
                     }
                 )
             }
 
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                            .background(Brush.linearGradient(listOf(GreenDark, GreenMid)))
+                            .padding(20.dp)
                     ) {
-                        Column {
-                            ThemedText(text = "Emission de CO2", type = TextType.Subtitle)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            ThemedText(text = "8,4 Kg", type = TextType.Title)
-                        }
-
-                        Chart(
-                            chart = columnChart(
-                                columns = listOf(
-                                    lineComponent(
-                                        color = dark_green,
-                                        thickness = 22.dp,
-                                        shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
-                                    )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Émission de CO2",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color.White.copy(alpha = 0.85f)
                                 )
-                            ),
-                            model = entryModelOf(*data.toTypedArray()),
-                            startAxis = rememberStartAxis(),
-                            bottomAxis = rememberBottomAxis(),
-                            chartScrollSpec = rememberChartScrollSpec(isScrollEnabled = false),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(160.dp)
-                        )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                val (valStr, unitStr) = formatMass(state.totalCo2Kg)
+                                Text(
+                                    text = "$valStr $unitStr",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+
+                            val startAxisFormatter = AxisValueFormatter<AxisPosition.Vertical.Start> { value, _ ->
+                                "${value.toInt()} g"
+                            }
+                            val bottomAxisFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> { value, _ ->
+                                state.chartLabels.getOrNull(value.toInt()) ?: ""
+                            }
+
+                            Chart(
+                                chart = columnChart(
+                                    columns = listOf(
+                                        lineComponent(
+                                            color = MintGreen,
+                                            thickness = if (state.selectedIndex == 0) 22.dp else if (state.selectedIndex == 1) 14.dp else 8.dp,
+                                            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+                                        )
+                                    )
+                                ),
+                                model = entryModelOf(*chartData.toTypedArray()),
+                                startAxis = rememberStartAxis(
+                                    label = textComponent(color = Color.White.copy(alpha = 0.85f)),
+                                    axis = lineComponent(color = Color.White.copy(alpha = 0.2f), thickness = 2.dp),
+                                    tick = null,
+                                    guideline = null,
+                                    valueFormatter = startAxisFormatter
+                                ),
+                                bottomAxis = rememberBottomAxis(
+                                    label = textComponent(color = Color.White.copy(alpha = 0.85f)),
+                                    axis = lineComponent(color = Color.White.copy(alpha = 0.2f), thickness = 2.dp),
+                                    tick = null,
+                                    guideline = null,
+                                    valueFormatter = bottomAxisFormatter
+                                ),
+                                chartScrollSpec = rememberChartScrollSpec(isScrollEnabled = false),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(160.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -131,9 +189,7 @@ fun StatScreen(
                 ThemedText(text = "Utilisation des Applications", type = TextType.Subtitle)
             }
 
-            items(state.appUsages) { appUsage ->
-                val percent = if (totalUsage > 0) (appUsage.foregroundTimeMs.toFloat() / totalUsage * 100).toInt() else 0
-                val appName = getAppLabel(context, appUsage.packageName)
+            items(state.appStats) { appStat ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -141,9 +197,10 @@ fun StatScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
                 ) {
                     ItemApplication(
-                        name = appName,
-                        packageName = appUsage.packageName,
-                        valuePercent = percent,
+                        name = appStat.label,
+                        packageName = appStat.packageName,
+                        valuePercent = appStat.percent,
+                        valueCarbon = appStat.co2Kg,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
@@ -151,3 +208,7 @@ fun StatScreen(
         }
     }
 }
+
+private fun formatMass(kg: Double): Pair<String, String> =
+    if (kg >= 1.0) String.format(Locale.getDefault(), "%.1f", kg) to "kg"
+    else String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"

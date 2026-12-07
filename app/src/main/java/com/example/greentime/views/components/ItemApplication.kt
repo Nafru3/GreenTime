@@ -20,6 +20,7 @@ import com.example.greentime.ui.theme.dark_green
 import com.example.greentime.ui.theme.gray
 import com.example.greentime.ui.theme.light_gray
 import com.example.greentime.views.stats.StatsViewModel
+import java.util.Locale
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 100)
 @Composable
@@ -48,7 +49,7 @@ fun ItemApplication(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             ThemedText(name, type = TextType.Body)
-            
+
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -74,7 +75,12 @@ fun ItemApplication(
             horizontalAlignment = Alignment.End
         ) {
             ThemedText(text = "$valuePercent%")
-            ThemedText(text = "$valueCarbon kg CO2", color = gray, type = TextType.Caption)
+            val (formattedVal, unit) = formatMass(valueCarbon)
+            ThemedText(text = "$formattedVal $unit CO2", color = gray, type = TextType.Caption)
         }
     }
 }
+
+private fun formatMass(kg: Double): Pair<String, String> =
+    if (kg >= 1.0) String.format(Locale.getDefault(), "%.1f", kg) to "kg"
+    else String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"
