@@ -3,8 +3,12 @@ package com.example.greentime.views.limit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.greentime.domain.model.AppCategory
+import com.example.greentime.domain.model.AppLimit
 import com.example.greentime.domain.model.InstalledApp
+import com.example.greentime.domain.model.LimitType
+import com.example.greentime.domain.model.LimitUnit
 import com.example.greentime.domain.repository.AppRepository
+import com.example.greentime.domain.repository.AppLimitRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,18 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-enum class LimitType { BLOCK, NOTIFY }
-enum class LimitUnit { HOURS, GRAMS_CO2 }
-
-data class AppLimit(
-    val id: String = java.util.UUID.randomUUID().toString(),
-    val packageName: String,
-    val appName: String,
-    val type: LimitType,
-    val thresholdValue: Float,
-    val thresholdUnit: LimitUnit
-)
 
 data class LimitUiState(
     val limits: List<AppLimit> = emptyList(),
@@ -38,7 +30,8 @@ data class LimitUiState(
 
 @HiltViewModel
 class LimitViewModel @Inject constructor(
-    private val repository: AppRepository
+    private val repository: AppRepository,
+    private val limitRepository: AppLimitRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LimitUiState())
@@ -46,6 +39,7 @@ class LimitViewModel @Inject constructor(
 
     init {
         loadInstalledApps()
+        _state.update { it.copy(limits = limitRepository.getLimits()) }
     }
 
     private fun loadInstalledApps() {
@@ -105,22 +99,25 @@ class LimitViewModel @Inject constructor(
 
     fun saveLimit() {
         val app = _state.value.selectedApp ?: return
-        val value = _state.value.thresholdInput.toFloatOrNull() ?: 1f
+        val value = _state.value.thresholdInput.toFloatOrNull()?.takeIf { it > 0f } ?: 1f
         val editingId = _state.value.editingLimitId
 
         if (editingId != null) {
+            val updatedLimit = _state.value.limits
+                .firstOrNull { it.id == editingId }
+                ?.copy(
+                    packageName = app.packageName,
+                    appName = app.label,
+                    type = _state.value.limitType,
+                    thresholdValue = value,
+                    thresholdUnit = _state.value.limitUnit
+                )
+                ?: return
+            limitRepository.saveLimit(updatedLimit)
             _state.update {
                 it.copy(
-                    limits = it.limits.map { l ->
-                        if (l.id == editingId) {
-                            l.copy(
-                                packageName = app.packageName,
-                                appName = app.label,
-                                type = it.limitType,
-                                thresholdValue = value,
-                                thresholdUnit = it.limitUnit
-                            )
-                        } else l
+                    limits = it.limits.map { limit ->
+                        if (limit.id == editingId) updatedLimit else limit
                     },
                     isAddModalOpen = false,
                     editingLimitId = null
@@ -134,6 +131,7 @@ class LimitViewModel @Inject constructor(
                 thresholdValue = value,
                 thresholdUnit = _state.value.limitUnit
             )
+            limitRepository.saveLimit(newLimit)
             _state.update {
                 it.copy(
                     limits = it.limits + newLimit,
@@ -143,9 +141,10 @@ class LimitViewModel @Inject constructor(
         }
     }
 
-        fun deleteLimit(limitId: String) {
+    fun deleteLimit(limitId: String) {
+        limitRepository.deleteLimit(limitId)
         _state.update {
-            it.copy(limits = it.limits.filter { l -> l.id != limitId })
+            it.copy(limits = it.limits.filterNot { limit -> limit.id == limitId })
         }
     }
 }

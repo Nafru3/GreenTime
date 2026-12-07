@@ -1,5 +1,8 @@
 package com.example.greentime.views.limit
 
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,16 +40,21 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.greentime.domain.model.LimitType
+import com.example.greentime.domain.model.LimitUnit
 import com.example.greentime.ui.theme.dark_green
 import com.example.greentime.ui.theme.light_gray
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
+import com.example.greentime.data.local.AppLimitAccessibilityService
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +64,8 @@ fun LimitScreen(
     viewModel: LimitViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val isAccessibilityEnabled = remember { isAccessibilityServiceEnabled(context) }
 
     Scaffold(
         modifier = modifier,
@@ -70,6 +80,7 @@ fun LimitScreen(
                         )
                     }
                 }
+
             )
         },
         floatingActionButton = {
@@ -89,6 +100,26 @@ fun LimitScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ThemedText(text = "Mes limites configurées", type = TextType.Subtitle)
+
+            if (!isAccessibilityEnabled) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("Activez le service d'accessibilité pour permettre le blocage.")
+                        Button(onClick = {
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        }) {
+                            Text("Configurer le blocage")
+                        }
+                    }
+                }
+
+            }
 
             if (state.limits.isEmpty()) {
                 Box(
@@ -273,5 +304,17 @@ fun LimitScreen(
                 }
             )
         }
+    }
+}
+
+private fun isAccessibilityServiceEnabled(context: Context): Boolean {
+    val enabledServices = Settings.Secure.getString(
+        context.contentResolver,
+        Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+    ) ?: return false
+    val componentName = "${context.packageName}/${AppLimitAccessibilityService::class.java.name}"
+    return enabledServices.split(':').any {
+        it.equals(componentName, ignoreCase = true) ||
+            it.endsWith("/${AppLimitAccessibilityService::class.java.name}")
     }
 }
