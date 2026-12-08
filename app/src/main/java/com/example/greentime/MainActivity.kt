@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -31,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.greentime.ui.theme.GreenTimeTheme
+import com.example.greentime.views.challenges.ChallengeScreen
 import com.example.greentime.views.home.HomeScreen
 import com.example.greentime.views.limit.LimitScreen
 import com.example.greentime.views.permission.PermissionView
@@ -86,6 +89,13 @@ enum class Destinations(
         icon = BarChartOutlined,
         selectedIcon = BarChartFilled,
         contentDescription = "Statistiques"
+    ),
+    Challenges(
+        route = "challenges",
+        label = "Défis",
+        icon = Icons.Filled.LocalFireDepartment,
+        selectedIcon = Icons.Filled.LocalFireDepartment,
+        contentDescription = "Défis et série"
     ),
     Social(
         route = "social",
@@ -186,6 +196,17 @@ fun AppNavHost(
             HomeScreen(onNavigateToLimit = { navController.navigate("limit") })
         }
         composable(Destinations.Stats.route) { StatScreen() }
+        composable(Destinations.Challenges.route) {
+            ChallengeScreen(onContinue = {
+                navController.navigate(Destinations.Home.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            })
+        }
         composable(Destinations.Social.route) { SocialView() }
         composable("limit") { 
             LimitScreen(onBackClick = { navController.popBackStack() })
