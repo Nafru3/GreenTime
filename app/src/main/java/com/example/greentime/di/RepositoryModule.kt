@@ -4,6 +4,8 @@ import com.example.greentime.domain.repository.AppRepositoryImpl
 import com.example.greentime.domain.repository.AppRepository
 import com.example.greentime.domain.repository.AppLimitRepository
 import com.example.greentime.domain.repository.AppLimitRepositoryImpl
+import com.example.greentime.data.remote.FirebaseSocialRepository
+import com.example.greentime.domain.repository.SocialRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -18,4 +20,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindAppLimitRepository(impl: AppLimitRepositoryImpl): AppLimitRepository
+
+    @Binds
+    abstract fun bindSocialRepository(impl: FirebaseSocialRepository): SocialRepository
 }
