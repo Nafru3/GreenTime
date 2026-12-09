@@ -39,6 +39,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.rive.android)
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)

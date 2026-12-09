@@ -37,6 +37,7 @@ import com.example.greentime.views.permission.PermissionView
 import com.example.greentime.views.permission.PermissionViewModel
 import com.example.greentime.views.social.SocialView
 import com.example.greentime.views.stats.StatScreen
+import com.example.greentime.views.welcome.WelcomeScreen
 import com.example.test.BarChartFilled
 import com.example.test.BarChartOutlined
 import com.example.test.GroupFilled
@@ -128,7 +129,7 @@ fun GreenTimeApp() {
     }
 
     val navController = rememberNavController()
-    val startDestination = Destinations.Home
+    val startDestination = "welcome"
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -174,14 +175,23 @@ fun GreenTimeApp() {
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    startDestination: Destinations,
+    startDestination: String,
     modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination.route,
+        startDestination = startDestination,
         modifier = modifier
     ) {
+        composable("welcome") {
+            WelcomeScreen(
+                onContinueClick = {
+                    navController.navigate(Destinations.Home.route) {
+                        popUpTo("welcome") { inclusive = true }
+                    }
+                }
+            )
+        }
         composable(Destinations.Home.route) {
             HomeScreen(onNavigateToLimit = { navController.navigate("limit") })
         }
