@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -77,10 +76,6 @@ fun StatsScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.loadStats(7)
     }
 
     val options = listOf("7 jours", "30 jours", "6 mois")
@@ -167,7 +162,7 @@ fun StatsScreen(
                                             lineComponent(
                                                 color = MintGreen,
                                                 thickness = if (state.selectedIndex == 0) 22.dp else if (state.selectedIndex == 1) 14.dp else 8.dp,
-                                                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+                                                shape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)
                                             )
                                         )
                                     ),
