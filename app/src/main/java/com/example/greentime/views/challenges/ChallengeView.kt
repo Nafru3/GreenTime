@@ -109,7 +109,6 @@ fun ChallengeScreen(
                     item { DailyGoalCard(state) }
                     item { WeekCard(state.weekDays) }
                     item { RewardCard(state.streakDays) }
-                    item { ContinueCard(state.isUnderLimit, onContinue) }
                 }
             }
         }
@@ -314,39 +313,6 @@ private fun RewardCard(streakDays: Int) {
                 )
             }
             Icon(Icons.Filled.Park, contentDescription = null, tint = Green, modifier = Modifier.size(42.dp))
-        }
-    }
-}
-
-@Composable
-private fun ContinueCard(isUnderLimit: Boolean, onContinue: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GreenSoft)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                if (isUnderLimit) "Continue !" else "Demain, on repart !",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = Green
-            )
-            Text(
-                "Chaque petit geste compte pour la planète 🌿",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
-            )
-            Button(
-                onClick = onContinue,
-                colors = ButtonDefaults.buttonColors(containerColor = Green)
-            ) {
-                Text("Retour à l'accueil")
-            }
         }
     }
 }

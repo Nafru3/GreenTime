@@ -7,6 +7,7 @@ import com.example.greentime.domain.model.ImpactCalculator
 import com.example.greentime.domain.model.ImpactFactors
 import com.example.greentime.domain.model.TimeRange
 import com.example.greentime.domain.repository.AppRepository
+import com.example.greentime.domain.repository.SocialRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: AppRepository,
-    private val calculator: ImpactCalculator
+    private val calculator: ImpactCalculator,
+    private val socialRepository: SocialRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
@@ -28,6 +30,14 @@ class HomeViewModel @Inject constructor(
 
     fun load() {
         viewModelScope.launch {
+            val account = try {
+                socialRepository.currentAccount()
+            } catch (_: Exception) {
+                null
+            }
+            val userName = account?.username?.trim()?.takeIf { it.isNotBlank() }
+            _state.update { it.copy(userName = userName) }
+
             if (!repository.hasUsagePermission()) {
                 _state.update { it.copy(isLoading = false, needsPermission = true) }
                 return@launch
