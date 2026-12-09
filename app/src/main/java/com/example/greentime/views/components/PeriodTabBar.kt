@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.sp
 import com.example.greentime.ui.theme.background
 import com.example.greentime.ui.theme.black
 import com.example.greentime.ui.theme.dark_green
+import com.example.greentime.ui.theme.gray
+import com.example.greentime.ui.theme.light_gray
 
 
 @Composable
@@ -54,7 +56,7 @@ fun PeriodTabBar(
                         if (index == selectedIndex)
                             dark_green
                         else
-                            Color.Transparent
+                            light_gray
                     )
                     .clickable { onSelect(index) },
                 contentAlignment = Alignment.Center

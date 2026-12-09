@@ -46,9 +46,9 @@ fun ItemApplication(
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            ThemedText(name, type = TextType.Body)
+            ThemedText(name, type = TextType.Subtitle)
 
             Canvas(
                 modifier = Modifier
@@ -74,7 +74,7 @@ fun ItemApplication(
         Column(
             horizontalAlignment = Alignment.End
         ) {
-            ThemedText(text = "$valuePercent%")
+            ThemedText(text = "$valuePercent%", type = TextType.Subtitle)
             val (formattedVal, unit) = formatMass(valueCarbon)
             ThemedText(text = "$formattedVal $unit CO2", color = gray, type = TextType.Caption)
         }

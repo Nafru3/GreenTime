@@ -16,18 +16,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -56,7 +56,7 @@ private val MintGreen = Color(0xFFA8E0BA)
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Composable
-fun StatScreen(
+fun StatsScreen(
     modifier: Modifier = Modifier,
     viewModel: StatsViewModel = hiltViewModel()
 ) {
@@ -112,101 +112,121 @@ fun StatScreen(
                 )
             }
 
-            item {
-                Card(
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+            if (state.isLoading) {
+                item {
                     Box(
                         modifier = Modifier
-                            .background(Brush.linearGradient(listOf(GreenDark, GreenMid)))
-                            .padding(20.dp)
+                            .fillMaxWidth()
+                            .padding(64.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        CircularProgressIndicator(color = GreenDark)
+                    }
+                }
+            } else {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(24.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .background(Brush.linearGradient(listOf(GreenDark, GreenMid)))
+                                .padding(20.dp)
                         ) {
-                            Column {
-                                Text(
-                                    text = "Émission de CO2",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = Color.White.copy(alpha = 0.85f)
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                val (valStr, unitStr) = formatMass(state.totalCo2Kg)
-                                Text(
-                                    text = "$valStr $unitStr",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
-
-                            val startAxisFormatter = AxisValueFormatter<AxisPosition.Vertical.Start> { value, _ ->
-                                "${value.toInt()} g"
-                            }
-                            val bottomAxisFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> { value, _ ->
-                                state.chartLabels.getOrNull(value.toInt()) ?: ""
-                            }
-
-                            Chart(
-                                chart = columnChart(
-                                    columns = listOf(
-                                        lineComponent(
-                                            color = MintGreen,
-                                            thickness = if (state.selectedIndex == 0) 22.dp else if (state.selectedIndex == 1) 14.dp else 8.dp,
-                                            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
-                                        )
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Column {
+                                    ThemedText(
+                                        text = "Émission de CO2",
+                                        type = TextType.Subtitle,
+                                        color = Color.White.copy(alpha = 0.85f)
                                     )
-                                ),
-                                model = entryModelOf(*chartData.toTypedArray()),
-                                startAxis = rememberStartAxis(
-                                    label = textComponent(color = Color.White.copy(alpha = 0.85f)),
-                                    axis = lineComponent(color = Color.White.copy(alpha = 0.2f), thickness = 2.dp),
-                                    tick = null,
-                                    guideline = null,
-                                    valueFormatter = startAxisFormatter
-                                ),
-                                bottomAxis = rememberBottomAxis(
-                                    label = textComponent(color = Color.White.copy(alpha = 0.85f)),
-                                    axis = lineComponent(color = Color.White.copy(alpha = 0.2f), thickness = 2.dp),
-                                    tick = null,
-                                    guideline = null,
-                                    valueFormatter = bottomAxisFormatter
-                                ),
-                                chartScrollSpec = rememberChartScrollSpec(isScrollEnabled = false),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(160.dp)
-                            )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    val (valStr, unitStr) = formatMass(state.totalCo2Kg)
+                                    ThemedText(
+                                        text = "$valStr $unitStr",
+                                        type = TextType.Title,
+                                        color = Color.White
+                                    )
+                                }
+
+                                val startAxisFormatter = AxisValueFormatter<AxisPosition.Vertical.Start> { value, _ ->
+                                    "${value.toInt()} g"
+                                }
+                                val bottomAxisFormatter = AxisValueFormatter<AxisPosition.Horizontal.Bottom> { value, _ ->
+                                    state.chartLabels.getOrNull(value.toInt()) ?: ""
+                                }
+
+                                Chart(
+                                    chart = columnChart(
+                                        columns = listOf(
+                                            lineComponent(
+                                                color = MintGreen,
+                                                thickness = if (state.selectedIndex == 0) 22.dp else if (state.selectedIndex == 1) 14.dp else 8.dp,
+                                                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+                                            )
+                                        )
+                                    ),
+                                    model = entryModelOf(*chartData.toTypedArray()),
+                                    startAxis = rememberStartAxis(
+                                        label = textComponent(color = Color.White.copy(alpha = 0.85f)),
+                                        axis = lineComponent(color = Color.White.copy(alpha = 0.2f), thickness = 2.dp),
+                                        tick = null,
+                                        guideline = null,
+                                        valueFormatter = startAxisFormatter
+                                    ),
+                                    bottomAxis = rememberBottomAxis(
+                                        label = textComponent(color = Color.White.copy(alpha = 0.85f)),
+                                        axis = lineComponent(color = Color.White.copy(alpha = 0.2f), thickness = 2.dp),
+                                        tick = null,
+                                        guideline = null,
+                                        valueFormatter = bottomAxisFormatter
+                                    ),
+                                    chartScrollSpec = rememberChartScrollSpec(isScrollEnabled = false),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(160.dp)
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            item {
-                ThemedText(text = "Utilisation des Applications", type = TextType.Subtitle)
-            }
+                item {
+                    ThemedText(text = "Utilisation des Applications", type = TextType.Subtitle)
+                }
 
-            items(state.appStats) { appStat ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
-                ) {
-                    ItemApplication(
-                        name = appStat.label,
-                        packageName = appStat.packageName,
-                        valuePercent = appStat.percent,
-                        valueCarbon = appStat.co2Kg,
-                        modifier = Modifier.padding(12.dp)
-                    )
+                items(state.appStats) { appStat ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+                    ) {
+                        ItemApplication(
+                            name = appStat.label,
+                            packageName = appStat.packageName,
+                            valuePercent = appStat.percent,
+                            valueCarbon = appStat.co2Kg,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+fun StatScreen(
+    modifier: Modifier = Modifier,
+    viewModel: StatsViewModel = hiltViewModel()
+) {
+    StatsScreen(modifier = modifier, viewModel = viewModel)
 }
 
 private fun formatMass(kg: Double): Pair<String, String> =

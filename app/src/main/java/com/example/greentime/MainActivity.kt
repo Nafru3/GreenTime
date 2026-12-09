@@ -2,15 +2,18 @@ package com.example.greentime
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +42,8 @@ import com.example.greentime.views.limit.LimitScreen
 import com.example.greentime.views.permission.PermissionView
 import com.example.greentime.views.permission.PermissionViewModel
 import com.example.greentime.views.social.SocialView
-import com.example.greentime.views.stats.StatScreen
+import com.example.greentime.views.stats.StatsScreen
+import com.example.greentime.views.welcome.WelcomeScreen
 import com.example.test.BarChartFilled
 import com.example.test.BarChartOutlined
 import com.example.test.GroupFilled
@@ -52,7 +56,16 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
+        )
         setContent {
             GreenTimeTheme {
                 GreenTimeApp()
@@ -138,7 +151,7 @@ fun GreenTimeApp() {
     }
 
     val navController = rememberNavController()
-    val startDestination = Destinations.Home
+    val startDestination = "welcome"
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -147,9 +160,14 @@ fun GreenTimeApp() {
 
     Scaffold(
         modifier = Modifier,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
+                NavigationBar(
+                    windowInsets = NavigationBarDefaults.windowInsets,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    contentColor = MaterialTheme.colorScheme.onBackground
+                ) {
                     Destinations.entries.forEachIndexed { index, destination ->
                         val selected = currentRoute == destination.route
 
@@ -170,7 +188,14 @@ fun GreenTimeApp() {
                                     contentDescription = destination.contentDescription
                                 )
                             },
-                            label = { Text(destination.label) }
+                            label = { Text(destination.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         )
                     }
                 }
@@ -184,14 +209,23 @@ fun GreenTimeApp() {
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    startDestination: Destinations,
+    startDestination: String,
     modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination.route,
+        startDestination = startDestination,
         modifier = modifier
     ) {
+        composable("welcome") {
+            WelcomeScreen(
+                onContinueClick = {
+                    navController.navigate(Destinations.Home.route) {
+                        popUpTo("welcome") { inclusive = true }
+                    }
+                }
+            )
+        }
         composable(Destinations.Home.route) {
             HomeScreen(onNavigateToLimit = { navController.navigate("limit") })
         }
