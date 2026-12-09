@@ -42,6 +42,7 @@ import com.example.greentime.views.limit.LimitScreen
 import com.example.greentime.views.permission.PermissionView
 import com.example.greentime.views.permission.PermissionViewModel
 import com.example.greentime.views.social.SocialView
+import com.example.greentime.views.stats.StatScreen
 import com.example.greentime.views.stats.StatsScreen
 import com.example.greentime.views.welcome.WelcomeScreen
 import com.example.test.BarChartFilled
