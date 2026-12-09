@@ -116,7 +116,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Greeting(name: String, onNavigateToLimit: () -> Unit) {
+private fun Greeting(name: String?, onNavigateToLimit: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -124,7 +124,7 @@ private fun Greeting(name: String, onNavigateToLimit: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             ThemedText(
-                text = "Bonjour $name 👋",
+                text = if (name.isNullOrBlank()) "Bonjour 👋" else "Bonjour $name 👋",
                 type = TextType.Title
             )
             ThemedText(

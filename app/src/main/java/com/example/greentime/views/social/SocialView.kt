@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -64,6 +65,7 @@ fun SocialView(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -79,8 +81,6 @@ fun SocialView(
         state.infoMessage?.let {
             ThemedText(it, type = TextType.Body, color = dark_green)
         }
-
-        ImpactSummary(state)
 
         val account = state.account
         if (account == null) {
@@ -100,11 +100,6 @@ fun SocialView(
                 isLoading = state.isLoading
             )
         } else {
-            ThemedText(
-                "Connecté en tant que @${account.username}",
-                type = TextType.Body,
-                color = dark_green
-            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = selectedTab == RankingTab.Friends,
@@ -174,37 +169,6 @@ fun SocialView(
             ) {
                 ThemedText("Se déconnecter", type = TextType.Caption)
             }
-        }
-    }
-}
-
-@Composable
-private fun ImpactSummary(state: SocialUiState) {
-    val impact = state.todayImpact
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ThemedText("Ton impact aujourd'hui", type = TextType.Subtitle)
-            ThemedText(
-                "${formatNumber(impact.co2Kg)} kg CO₂e",
-                type = TextType.Title,
-                color = dark_green
-            )
-            ThemedText(
-                "${formatNumber(impact.waterLiters)} L d'eau  ·  ${formatNumber(impact.energyKwh)} kWh",
-                type = TextType.Body
-            )
-            ThemedText(
-                "${formatNumber(impact.treeDays)} jours-arbre nécessaires pour absorber ce CO₂",
-                type = TextType.Caption
-            )
         }
     }
 }
@@ -350,7 +314,6 @@ private fun SocialViewPreview() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         ThemedText("Amis & classement", type = TextType.Title)
-        ImpactSummary(SocialUiState())
         AccountForm(
             isCreatingAccount = false,
             username = "",
