@@ -58,7 +58,7 @@ class StatsViewModel @Inject constructor(
 
         for (step in (numSteps - 1) downTo 0) {
             val startMs = today.startMs - ((step + 1) * stepDays - 1) * dayMs
-            val endMs = if (step == 0) System.currentTimeMillis() else today.startMs - (step * stepDays) * dayMs
+            val endMs = if (step == 0) System.currentTimeMillis() else today.startMs - (step * stepDays - 1) * dayMs
             val range = TimeRange(startMs, endMs)
 
             val appsWithUsage = repository.getAppsWithUsage(range)
@@ -81,7 +81,7 @@ class StatsViewModel @Inject constructor(
 
             dailyCo2List.add((stepCo2 * 1000.0).toFloat())
 
-            val stepTimeMs = System.currentTimeMillis() - step * stepDays * dayMs
+            val stepTimeMs = today.startMs - step * stepDays * dayMs + 12 * 3_600_000L
             val cal = Calendar.getInstance().apply { timeInMillis = stepTimeMs }
             val label = when (days) {
                 7 -> {
