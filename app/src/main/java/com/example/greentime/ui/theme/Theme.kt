@@ -9,35 +9,56 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = GreenPrimary,
+    onPrimary = BackgroundLight,
+    primaryContainer = GreenSoft,
+    onPrimaryContainer = GreenDark,
+    secondary = GreenSecondary,
+    onSecondary = BackgroundLight,
+    secondaryContainer = MintLight,
+    onSecondaryContainer = GreenDark,
+    tertiary = GreenTertiary,
+    onTertiary = BackgroundLight,
+    background = BackgroundLight,
+    onBackground = TextPrimary,
+    surface = BackgroundLight,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceVariantLight,
+    onSurfaceVariant = TextSecondary,
+    outline = Color(0xFFB0C2B7)
+)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val DarkColorScheme = darkColorScheme(
+    primary = AccentMint,
+    onPrimary = DarkBackground,
+    primaryContainer = GreenDark,
+    onPrimaryContainer = MintLight,
+    secondary = GreenTertiary,
+    onSecondary = DarkBackground,
+    secondaryContainer = GreenMid,
+    onSecondaryContainer = MintLight,
+    tertiary = Color(0xFFB9F6CA),
+    background = DarkBackground,
+    onBackground = Color(0xFFF0F4F1),
+    surface = DarkSurface,
+    onSurface = Color(0xFFF0F4F1),
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = Color(0xFFA3B8AC),
+    outline = Color(0xFF385243)
 )
 
 @Composable
 fun GreenTimeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -48,6 +69,19 @@ fun GreenTimeTheme(
 
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                window.navigationBarColor = colorScheme.background.toArgb()
+                window.statusBarColor = Color.Transparent.toArgb()
+                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            }
+        }
     }
 
     MaterialTheme(

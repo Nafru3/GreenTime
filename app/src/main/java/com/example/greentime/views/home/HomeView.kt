@@ -33,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +43,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -53,6 +51,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.greentime.ui.theme.dark_green
 import com.example.greentime.views.components.AppIcon
+import com.example.greentime.views.components.TextType
+import com.example.greentime.views.components.ThemedText
 import java.util.Locale
 
 // Palette de l'écran (à déplacer dans ton thème Material 3 si tu veux)
@@ -70,7 +70,6 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Recharge à chaque retour sur l'écran (ex. après avoir accordé la permission)
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -124,14 +123,13 @@ private fun Greeting(name: String, onNavigateToLimit: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                "Bonjour $name 👋",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+            ThemedText(
+                text = "Bonjour $name 👋",
+                type = TextType.Title
             )
-            Text(
-                "Voici l'impact de tes applications aujourd'hui",
-                style = MaterialTheme.typography.bodyMedium,
+            ThemedText(
+                text = "Voici l'impact de tes applications aujourd'hui",
+                type = TextType.Body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -139,7 +137,11 @@ private fun Greeting(name: String, onNavigateToLimit: () -> Unit) {
             onClick = onNavigateToLimit,
             colors = ButtonDefaults.buttonColors(containerColor = dark_green)
         ) {
-            Text("Limites")
+            ThemedText(
+                text = "Limites",
+                type = TextType.Caption,
+                color = Color.White
+            )
         }
     }
 }
@@ -160,9 +162,9 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Eco, null, tint = Color.White, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Ton impact aujourd'hui",
-                        style = MaterialTheme.typography.titleSmall,
+                    ThemedText(
+                        text = "Ton impact aujourd'hui",
+                        type = TextType.Subtitle,
                         color = Color.White
                     )
                 }
@@ -175,24 +177,22 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                     )
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            formatMass(co2Kg).first,
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.Bold,
+                        ThemedText(
+                            text = formatMass(co2Kg).first,
+                            type = TextType.Title,
                             color = Color.White
                         )
-                        Text(
-                            "${formatMass(co2Kg).second} de CO₂",
-                            style = MaterialTheme.typography.bodyMedium,
+                        ThemedText(
+                            text = "${formatMass(co2Kg).second} de CO₂",
+                            type = TextType.Body,
                             color = Color.White.copy(alpha = 0.9f)
                         )
                     }
                     if (changePercent != null) {
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                "${if (changePercent > 0) "+" else ""}$changePercent %",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                            ThemedText(
+                                text = "${if (changePercent > 0) "+" else ""}$changePercent %",
+                                type = TextType.Subtitle,
                                 color = Color.White,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(12.dp))
@@ -200,9 +200,9 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             )
                             Spacer(Modifier.height(4.dp))
-                            Text(
-                                "par rapport à hier",
-                                style = MaterialTheme.typography.labelSmall,
+                            ThemedText(
+                                text = "par rapport à hier",
+                                type = TextType.Caption,
                                 color = Color.White.copy(alpha = 0.85f)
                             )
                         }
@@ -253,10 +253,10 @@ private fun StatItem(icon: ImageVector, tint: Color, value: String, label: Strin
         Icon(icon, null, tint = tint, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(8.dp))
         Column {
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
+            ThemedText(text = value, type = TextType.Subtitle)
+            ThemedText(
+                text = label,
+                type = TextType.Caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -275,17 +275,16 @@ private fun AppsCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(
-                "Utilisation des applications",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            ThemedText(
+                text = "Utilisation des applications",
+                type = TextType.Subtitle
             )
             Spacer(Modifier.height(8.dp))
 
             if (apps.isEmpty()) {
-                Text(
-                    "Aucune utilisation enregistrée pour le moment. Ouvre quelques applications, puis reviens ici.",
-                    style = MaterialTheme.typography.bodyMedium,
+                ThemedText(
+                    text = "Aucune utilisation enregistrée pour le moment. Ouvre quelques applications, puis reviens ici.",
+                    type = TextType.Body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
@@ -310,7 +309,6 @@ private fun AppRow(
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Composable AppIcon écrit précédemment (chargement asynchrone de l'icône)
         AppIcon(
             packageName = app.packageName,
             loadIcon = loadIcon,
@@ -321,11 +319,10 @@ private fun AppRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(app.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "${(app.share * 100).toInt()} %",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
+                ThemedText(text = app.label, type = TextType.Subtitle)
+                ThemedText(
+                    text = "${(app.share * 100).toInt()} %",
+                    type = TextType.Subtitle
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -342,9 +339,9 @@ private fun AppRow(
                 )
                 Spacer(Modifier.width(12.dp))
                 val (value, unit) = formatMass(app.co2Kg)
-                Text(
-                    "$value $unit CO₂",
-                    style = MaterialTheme.typography.labelSmall,
+                ThemedText(
+                    text = "$value $unit CO₂",
+                    type = TextType.Caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -360,18 +357,23 @@ private fun PermissionCard(onGrant: () -> Unit) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(20.dp)) {
-            Text(
-                "Autorise l'accès aux statistiques d'utilisation",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+            ThemedText(
+                text = "Autorise l'accès aux statistiques d'utilisation",
+                type = TextType.Subtitle
             )
             Spacer(Modifier.height(8.dp))
-            Text(
-                "GreenTime a besoin de savoir quelles applications tu utilises, et combien de temps, pour estimer leur impact. Ces données restent sur ton téléphone.",
-                style = MaterialTheme.typography.bodyMedium
+            ThemedText(
+                text = "GreenTime a besoin de savoir quelles applications tu utilises, et combien de temps, pour estimer leur impact. Ces données restent sur ton téléphone.",
+                type = TextType.Body
             )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onGrant) { Text("Autoriser l'accès") }
+            Button(onClick = onGrant) {
+                ThemedText(
+                    text = "Autoriser l'accès",
+                    type = TextType.Caption,
+                    color = Color.White
+                )
+            }
         }
     }
 }

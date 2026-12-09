@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -24,7 +25,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,17 +33,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.greentime.domain.model.SocialProfile
 import com.example.greentime.ui.theme.dark_green
+import com.example.greentime.views.components.TextType
+import com.example.greentime.views.components.ThemedText
 import java.util.Locale
 
 private enum class RankingTab { Friends, Global }
@@ -68,16 +68,16 @@ fun SocialView(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("Amis & classement", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        ThemedText("Amis & classement", type = TextType.Title)
 
         if (state.isLoading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         state.errorMessage?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            ThemedText(it, type = TextType.Body, color = MaterialTheme.colorScheme.error)
         }
         state.infoMessage?.let {
-            Text(it, color = dark_green, style = MaterialTheme.typography.bodyMedium)
+            ThemedText(it, type = TextType.Body, color = dark_green)
         }
 
         ImpactSummary(state)
@@ -100,21 +100,21 @@ fun SocialView(
                 isLoading = state.isLoading
             )
         } else {
-            Text(
+            ThemedText(
                 "Connecté en tant que @${account.username}",
-                style = MaterialTheme.typography.bodyMedium,
+                type = TextType.Body,
                 color = dark_green
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = selectedTab == RankingTab.Friends,
                     onClick = { selectedTab = RankingTab.Friends },
-                    label = { Text("Mes contacts") }
+                    label = { ThemedText("Mes contacts", type = TextType.Caption) }
                 )
                 FilterChip(
                     selected = selectedTab == RankingTab.Global,
                     onClick = { selectedTab = RankingTab.Global },
-                    label = { Text("Classement global") }
+                    label = { ThemedText("Classement global", type = TextType.Caption) }
                 )
             }
 
@@ -127,7 +127,7 @@ fun SocialView(
                         value = friendUsername,
                         onValueChange = { friendUsername = it },
                         modifier = Modifier.weight(1f),
-                        label = { Text("Nom d'utilisateur") },
+                        label = { ThemedText("Nom d'utilisateur", type = TextType.Caption) },
                         singleLine = true,
                         enabled = !state.isLoading
                     )
@@ -139,7 +139,7 @@ fun SocialView(
                         },
                         enabled = friendUsername.isNotBlank() && !state.isLoading
                     ) {
-                        Text("Ajouter")
+                        ThemedText("Ajouter", type = TextType.Caption, color = Color.White)
                     }
                 }
             }
@@ -150,13 +150,13 @@ fun SocialView(
                 state.globalRanking
             }
             if (ranking.isEmpty() && !state.isLoading) {
-                Text(
+                ThemedText(
                     if (selectedTab == RankingTab.Friends) {
                         "Aucun contact à afficher aujourd'hui. Ajoutez un ami par son nom d'utilisateur."
                     } else {
                         "Aucun impact partagé aujourd'hui. Revenez plus tard pour voir le classement."
                     },
-                    style = MaterialTheme.typography.bodyMedium
+                    type = TextType.Body
                 )
             } else {
                 ranking.forEachIndexed { index, profile ->
@@ -172,7 +172,7 @@ fun SocialView(
                 onClick = viewModel::signOut,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Se déconnecter")
+                ThemedText("Se déconnecter", type = TextType.Caption)
             }
         }
     }
@@ -191,20 +191,19 @@ private fun ImpactSummary(state: SocialUiState) {
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Ton impact aujourd'hui", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(
+            ThemedText("Ton impact aujourd'hui", type = TextType.Subtitle)
+            ThemedText(
                 "${formatNumber(impact.co2Kg)} kg CO₂e",
-                style = MaterialTheme.typography.headlineSmall,
-                color = dark_green,
-                fontWeight = FontWeight.Bold
+                type = TextType.Title,
+                color = dark_green
             )
-            Text(
+            ThemedText(
                 "${formatNumber(impact.waterLiters)} L d'eau  ·  ${formatNumber(impact.energyKwh)} kWh",
-                style = MaterialTheme.typography.bodyMedium
+                type = TextType.Body
             )
-            Text(
+            ThemedText(
                 "${formatNumber(impact.treeDays)} jours-arbre nécessaires pour absorber ce CO₂",
-                style = MaterialTheme.typography.bodySmall
+                type = TextType.Caption
             )
         }
     }
@@ -228,17 +227,16 @@ private fun AccountForm(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
+            ThemedText(
                 if (isCreatingAccount) "Créer un compte" else "Se connecter",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                type = TextType.Subtitle
             )
             if (isCreatingAccount) {
                 OutlinedTextField(
                     value = username,
                     onValueChange = onUsernameChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nom d'utilisateur") },
+                    label = { ThemedText("Nom d'utilisateur", type = TextType.Caption) },
                     singleLine = true,
                     enabled = !isLoading
                 )
@@ -247,7 +245,7 @@ private fun AccountForm(
                 value = email,
                 onValueChange = onEmailChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Courriel") },
+                label = { ThemedText("Courriel", type = TextType.Caption) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 singleLine = true,
                 enabled = !isLoading
@@ -256,7 +254,7 @@ private fun AccountForm(
                 value = password,
                 onValueChange = onPasswordChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Mot de passe") },
+                label = { ThemedText("Mot de passe", type = TextType.Caption) },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
@@ -272,15 +270,20 @@ private fun AccountForm(
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
                 }
-                Text(if (isCreatingAccount) "Créer mon compte" else "Connexion")
+                ThemedText(
+                    if (isCreatingAccount) "Créer mon compte" else "Connexion",
+                    type = TextType.Caption,
+                    color = Color.White
+                )
             }
             TextButton(
                 onClick = onModeChange,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 enabled = !isLoading
             ) {
-                Text(
-                    if (isCreatingAccount) "J'ai déjà un compte" else "Créer un compte"
+                ThemedText(
+                    if (isCreatingAccount) "J'ai déjà un compte" else "Créer un compte",
+                    type = TextType.Caption
                 )
             }
         }
@@ -305,10 +308,10 @@ private fun RankingRow(profile: SocialProfile, rank: Int, isCurrentUser: Boolean
                     .background(dark_green.copy(alpha = 0.12f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                ThemedText(
                     profile.username.firstOrNull()?.uppercase() ?: "?",
-                    color = dark_green,
-                    fontWeight = FontWeight.Bold
+                    type = TextType.Subtitle,
+                    color = dark_green
                 )
             }
             Column(
@@ -316,19 +319,19 @@ private fun RankingRow(profile: SocialProfile, rank: Int, isCurrentUser: Boolean
                     .weight(1f)
                     .padding(horizontal = 12.dp)
             ) {
-                Text(
+                ThemedText(
                     "@${profile.username}${if (isCurrentUser) " (toi)" else ""}",
-                    fontWeight = FontWeight.SemiBold
+                    type = TextType.Subtitle
                 )
-                Text(
+                ThemedText(
                     "${formatNumber(profile.co2Kg)} kg CO₂e aujourd'hui",
-                    style = MaterialTheme.typography.bodySmall
+                    type = TextType.Caption
                 )
             }
-            Text(
+            ThemedText(
                 if (rank == 1) "1er" else "${rank}e",
-                color = if (rank == 1) dark_green else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold
+                type = TextType.Subtitle,
+                color = if (rank == 1) dark_green else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -346,7 +349,7 @@ private fun SocialViewPreview() {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("Amis & classement", style = MaterialTheme.typography.headlineSmall)
+        ThemedText("Amis & classement", type = TextType.Title)
         ImpactSummary(SocialUiState())
         AccountForm(
             isCreatingAccount = false,

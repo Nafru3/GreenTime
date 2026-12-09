@@ -19,7 +19,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -58,7 +56,7 @@ private val MintGreen = Color(0xFFA8E0BA)
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 915)
 @Composable
-fun StatScreen(
+fun StatsScreen(
     modifier: Modifier = Modifier,
     viewModel: StatsViewModel = hiltViewModel()
 ) {
@@ -142,17 +140,16 @@ fun StatScreen(
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Column {
-                                    Text(
+                                    ThemedText(
                                         text = "Émission de CO2",
-                                        style = MaterialTheme.typography.titleSmall,
+                                        type = TextType.Subtitle,
                                         color = Color.White.copy(alpha = 0.85f)
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     val (valStr, unitStr) = formatMass(state.totalCo2Kg)
-                                    Text(
+                                    ThemedText(
                                         text = "$valStr $unitStr",
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        type = TextType.Title,
                                         color = Color.White
                                     )
                                 }
@@ -222,6 +219,14 @@ fun StatScreen(
             }
         }
     }
+}
+
+@Composable
+fun StatScreen(
+    modifier: Modifier = Modifier,
+    viewModel: StatsViewModel = hiltViewModel()
+) {
+    StatsScreen(modifier = modifier, viewModel = viewModel)
 }
 
 private fun formatMass(kg: Double): Pair<String, String> =

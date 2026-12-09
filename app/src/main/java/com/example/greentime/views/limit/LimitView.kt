@@ -35,7 +35,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -43,18 +42,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.greentime.data.local.AppLimitAccessibilityService
 import com.example.greentime.domain.model.LimitType
 import com.example.greentime.domain.model.LimitUnit
 import com.example.greentime.ui.theme.dark_green
 import com.example.greentime.ui.theme.light_gray
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
-import com.example.greentime.data.local.AppLimitAccessibilityService
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +79,6 @@ fun LimitScreen(
                         )
                     }
                 }
-
             )
         },
         floatingActionButton = {
@@ -110,15 +108,17 @@ fun LimitScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Activez le service d'accessibilité pour permettre le blocage.")
+                        ThemedText(
+                            text = "Activez le service d'accessibilité pour permettre le blocage.",
+                            type = TextType.Body
+                        )
                         Button(onClick = {
                             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                         }) {
-                            Text("Configurer le blocage")
+                            ThemedText("Configurer le blocage", type = TextType.Caption, color = Color.White)
                         }
                     }
                 }
-
             }
 
             if (state.limits.isEmpty()) {
@@ -208,11 +208,10 @@ fun LimitScreen(
                                         shape = RoundedCornerShape(8.dp),
                                         color = MaterialTheme.colorScheme.surfaceVariant
                                     ) {
-                                        Text(
+                                        ThemedText(
                                             text = app.label,
                                             modifier = Modifier.padding(12.dp),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Medium
+                                            type = TextType.Body
                                         )
                                     }
                                 }
@@ -233,7 +232,7 @@ fun LimitScreen(
                                         selected = state.limitType == LimitType.BLOCK,
                                         onClick = { viewModel.setLimitType(LimitType.BLOCK) }
                                     )
-                                    Text("Bloquer")
+                                    ThemedText("Bloquer", type = TextType.Body)
                                 }
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -243,7 +242,7 @@ fun LimitScreen(
                                         selected = state.limitType == LimitType.NOTIFY,
                                         onClick = { viewModel.setLimitType(LimitType.NOTIFY) }
                                     )
-                                    Text("Notification")
+                                    ThemedText("Notification", type = TextType.Body)
                                 }
                             }
 
@@ -260,7 +259,7 @@ fun LimitScreen(
                                         selected = state.limitUnit == LimitUnit.HOURS,
                                         onClick = { viewModel.setLimitUnit(LimitUnit.HOURS) }
                                     )
-                                    Text("Heures")
+                                    ThemedText("Heures", type = TextType.Body)
                                 }
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -270,14 +269,14 @@ fun LimitScreen(
                                         selected = state.limitUnit == LimitUnit.GRAMS_CO2,
                                         onClick = { viewModel.setLimitUnit(LimitUnit.GRAMS_CO2) }
                                     )
-                                    Text("g de CO2")
+                                    ThemedText("g de CO2", type = TextType.Body)
                                 }
                             }
 
                             OutlinedTextField(
                                 value = state.thresholdInput,
                                 onValueChange = { viewModel.setThreshold(it) },
-                                label = { Text(if (state.limitUnit == LimitUnit.HOURS) "Nombre d'heures" else "Grammes de CO2") },
+                                label = { ThemedText(if (state.limitUnit == LimitUnit.HOURS) "Nombre d'heures" else "Grammes de CO2", type = TextType.Caption) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -290,7 +289,7 @@ fun LimitScreen(
                             onClick = { viewModel.saveLimit() },
                             colors = ButtonDefaults.buttonColors(containerColor = dark_green)
                         ) {
-                            Text("Enregistrer")
+                            ThemedText("Enregistrer", type = TextType.Caption, color = Color.White)
                         }
                     }
                 },
@@ -299,7 +298,7 @@ fun LimitScreen(
                         onClick = { viewModel.closeAddModal() },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                     ) {
-                        Text("Annuler")
+                        ThemedText("Annuler", type = TextType.Caption, color = Color.White)
                     }
                 }
             )
