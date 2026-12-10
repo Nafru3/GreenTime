@@ -43,7 +43,7 @@ data class LimitUiState(
             val query = appSearchQuery.trim().lowercase(Locale.ROOT)
             return installedApps
                 .asSequence()
-                .filterNot { it.isSystemApp }
+                .filterNot { it.label.equals(it.packageName, ignoreCase = true) }
                 .filter {
                     query.isBlank() ||
                         it.label.lowercase(Locale.ROOT).contains(query) ||
