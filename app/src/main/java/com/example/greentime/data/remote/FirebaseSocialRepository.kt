@@ -21,6 +21,8 @@ class FirebaseSocialRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) : SocialRepository {
 
+    override fun isSignedIn(): Boolean = auth().currentUser != null
+
     override suspend fun currentAccount(): SocialAccount? {
         val firebaseAuth = auth()
         val user = firebaseAuth.currentUser ?: return null

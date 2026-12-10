@@ -22,12 +22,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +42,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.greentime.domain.model.SocialProfile
@@ -52,15 +57,19 @@ private enum class RankingTab { Friends, Global }
 @Composable
 fun SocialView(
     modifier: Modifier = Modifier,
-    viewModel: SocialViewModel = hiltViewModel()
+    viewModel: SocialViewModel = hiltViewModel(),
+    onBackClick: () -> Unit = {},
+    onAccountStatusChanged: (Boolean) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableStateOf(RankingTab.Friends) }
-    var isCreatingAccount by rememberSaveable { mutableStateOf(false) }
-    var username by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
     var friendUsername by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(state.account, state.isLoading) {
+        if (!state.isLoading) {
+            onAccountStatusChanged(state.account != null)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -70,7 +79,19 @@ fun SocialView(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        ThemedText("Amis & classement", type = TextType.Title)
+        if (state.account == null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Retour"
+                    )
+                }
+                ThemedText("Connexion", type = TextType.Title)
+            }
+        } else {
+            ThemedText("Amis & classement", type = TextType.Title)
+        }
 
         if (state.isLoading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -84,21 +105,7 @@ fun SocialView(
 
         val account = state.account
         if (account == null) {
-            AccountForm(
-                isCreatingAccount = isCreatingAccount,
-                username = username,
-                onUsernameChange = { username = it },
-                email = email,
-                onEmailChange = { email = it },
-                password = password,
-                onPasswordChange = { password = it },
-                onSubmit = {
-                    if (isCreatingAccount) viewModel.createAccount(email, password, username)
-                    else viewModel.signIn(email, password)
-                },
-                onModeChange = { isCreatingAccount = !isCreatingAccount },
-                isLoading = state.isLoading
-            )
+            ThemedText("Connecte-toi pour accéder à l'espace social.", type = TextType.Body)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
@@ -170,6 +177,74 @@ fun SocialView(
                 ThemedText("Se déconnecter", type = TextType.Caption)
             }
         }
+    }
+}
+
+@Composable
+fun SocialLoginView(
+    modifier: Modifier = Modifier,
+    viewModel: SocialViewModel = hiltViewModel(),
+    onBackClick: () -> Unit = {},
+    onAccountStatusChanged: (Boolean) -> Unit = {}
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var isCreatingAccount by rememberSaveable { mutableStateOf(false) }
+    var username by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(state.account, state.isLoading) {
+        if (!state.isLoading) {
+            onAccountStatusChanged(state.account != null)
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Retour"
+                )
+            }
+            ThemedText(
+                if (isCreatingAccount) "Créer un compte" else "Connexion",
+                type = TextType.Title
+            )
+        }
+
+        if (state.isLoading) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        state.errorMessage?.let {
+            ThemedText(it, type = TextType.Body, color = MaterialTheme.colorScheme.error)
+        }
+        state.infoMessage?.let {
+            ThemedText(it, type = TextType.Body, color = dark_green)
+        }
+
+        AccountForm(
+            isCreatingAccount = isCreatingAccount,
+            username = username,
+            onUsernameChange = { username = it },
+            email = email,
+            onEmailChange = { email = it },
+            password = password,
+            onPasswordChange = { password = it },
+            onSubmit = {
+                if (isCreatingAccount) viewModel.createAccount(email, password, username)
+                else viewModel.signIn(email, password)
+            },
+            onModeChange = { isCreatingAccount = !isCreatingAccount },
+            isLoading = state.isLoading
+        )
     }
 }
 

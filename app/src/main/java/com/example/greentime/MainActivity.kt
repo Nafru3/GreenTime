@@ -6,6 +6,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
@@ -17,7 +20,9 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -42,6 +48,8 @@ import com.example.greentime.views.limit.LimitScreen
 import com.example.greentime.views.permission.PermissionView
 import com.example.greentime.views.permission.PermissionViewModel
 import com.example.greentime.views.social.SocialView
+import com.example.greentime.views.social.SocialLoginView
+import com.example.greentime.views.session.SessionViewModel
 import com.example.greentime.views.stats.StatScreen
 import com.example.greentime.views.stats.StatsScreen
 import com.example.greentime.views.welcome.WelcomeScreen
@@ -124,6 +132,8 @@ enum class Destinations(
 fun GreenTimeApp() {
     val context = LocalContext.current
     val permissionViewModel = remember { PermissionViewModel() }
+    val sessionViewModel: SessionViewModel = hiltViewModel()
+    val authenticationState by sessionViewModel.isAuthenticated.collectAsState()
     // État mémorisé pour savoir si l'accès aux stats d'utilisation est autorisé
     var isAuthorized by remember { mutableStateOf(permissionViewModel.hasUsagePermission(context)) }
 
@@ -151,13 +161,25 @@ fun GreenTimeApp() {
         return
     }
 
+    val isAuthenticated = authenticationState ?: false
+    if (authenticationState == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
     val navController = rememberNavController()
-    val startDestination = "welcome"
+    val startDestination = if (isAuthenticated) Destinations.Home.route else "welcome"
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val showBottomBar = Destinations.entries.any { it.route == currentRoute }
+    val availableDestinations = Destinations.entries
+    val showBottomBar = availableDestinations.any { it.route == currentRoute }
 
     Scaffold(
         modifier = Modifier,
@@ -169,13 +191,20 @@ fun GreenTimeApp() {
                     containerColor = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.onBackground
                 ) {
-                    Destinations.entries.forEachIndexed { index, destination ->
+                    availableDestinations.forEach { destination ->
                         val selected = currentRoute == destination.route
 
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                navController.navigate(destination.route) {
+                                val route = if (
+                                    destination == Destinations.Social && !isAuthenticated
+                                ) {
+                                    "login"
+                                } else {
+                                    destination.route
+                                }
+                                navController.navigate(route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
                                     }
@@ -203,7 +232,13 @@ fun GreenTimeApp() {
             }
         }
     ) { contentPadding ->
-        AppNavHost(navController, startDestination, modifier = Modifier.padding(contentPadding))
+        AppNavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(contentPadding),
+            sessionViewModel = sessionViewModel,
+            isAuthenticated = isAuthenticated
+        )
     }
 }
 
@@ -211,7 +246,9 @@ fun GreenTimeApp() {
 fun AppNavHost(
     navController: NavHostController,
     startDestination: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sessionViewModel: SessionViewModel,
+    isAuthenticated: Boolean
 ) {
     NavHost(
         navController = navController,
@@ -220,9 +257,24 @@ fun AppNavHost(
     ) {
         composable("welcome") {
             WelcomeScreen(
+                onLoginClick = { navController.navigate("login") },
                 onContinueClick = {
                     navController.navigate(Destinations.Home.route) {
                         popUpTo("welcome") { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("login") {
+            SocialLoginView(
+                onBackClick = { navController.popBackStack() },
+                onAccountStatusChanged = { authenticated ->
+                    sessionViewModel.setAuthenticated(authenticated)
+                    if (authenticated) {
+                        navController.navigate(Destinations.Home.route) {
+                            popUpTo("login") { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 }
             )
@@ -242,7 +294,28 @@ fun AppNavHost(
                 }
             })
         }
-        composable(Destinations.Social.route) { SocialView() }
+        composable(Destinations.Social.route) {
+            if (isAuthenticated) {
+                SocialView(
+                    onAccountStatusChanged = { authenticated ->
+                        sessionViewModel.setAuthenticated(authenticated)
+                        if (!authenticated) {
+                            navController.navigate(Destinations.Home.route) {
+                                popUpTo(Destinations.Social.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                )
+            } else {
+                LaunchedEffect(Unit) {
+                    navController.navigate("login") {
+                        popUpTo(Destinations.Social.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+        }
         composable("limit") { 
             LimitScreen(onBackClick = { navController.popBackStack() })
         }

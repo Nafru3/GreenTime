@@ -61,6 +61,7 @@ class SocialViewModel @Inject constructor(
                 }
                 return@launch
             }
+            _state.update { it.copy(account = account) }
             loadRankings(account, impact)
         } catch (error: CancellationException) {
             throw error
@@ -116,6 +117,7 @@ class SocialViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
         try {
             val account = action()
+            _state.update { it.copy(account = account) }
             loadRankings(account, calculateTodayImpact())
             _state.update { it.copy(infoMessage = "Bienvenue, @${account.username} !") }
         } catch (error: CancellationException) {
