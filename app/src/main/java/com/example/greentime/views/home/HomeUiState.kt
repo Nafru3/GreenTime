@@ -4,7 +4,12 @@ data class AppImpactUi(
     val packageName: String,
     val label: String,
     val share: Float,   // 0f..1f, part du CO₂ total
-    val co2Kg: Double
+    val co2Kg: Double,
+    val energyKwh: Double,
+    val waterLiters: Double,
+    val treeDays: Double,
+    val foregroundTimeMs: Long,
+    val totalBytes: Long
 )
 
 data class HomeUiState(

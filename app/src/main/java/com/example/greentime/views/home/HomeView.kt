@@ -3,6 +3,7 @@ package com.example.greentime.views.home
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -65,7 +67,8 @@ private val EnergyGreen = Color(0xFF2E7D32)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
-    onNavigateToLimit: () -> Unit = {}
+    onNavigateToLimit: () -> Unit = {},
+    onAppClick: (String) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -108,7 +111,7 @@ fun HomeScreen(
                 else -> {
                     item { ImpactHeroCard(state.co2Kg, state.co2ChangePercent) }
                     item { StatsRow(state) }
-                    item { AppsCard(state.topApps, viewModel::loadIcon) }
+                    item { AppsCard(state.topApps, viewModel::loadIcon, onAppClick) }
                 }
             }
         }
@@ -266,7 +269,8 @@ private fun StatItem(icon: ImageVector, tint: Color, value: String, label: Strin
 @Composable
 private fun AppsCard(
     apps: List<AppImpactUi>,
-    loadIcon: suspend (String) -> android.graphics.drawable.Drawable?
+    loadIcon: suspend (String) -> android.graphics.drawable.Drawable?,
+    onAppClick: (String) -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(20.dp),
@@ -292,7 +296,7 @@ private fun AppsCard(
 
             apps.forEachIndexed { index, app ->
                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                AppRow(app, loadIcon)
+                AppRow(app, loadIcon) { onAppClick(app.packageName) }
             }
         }
     }
@@ -301,11 +305,13 @@ private fun AppsCard(
 @Composable
 private fun AppRow(
     app: AppImpactUi,
-    loadIcon: suspend (String) -> android.graphics.drawable.Drawable?
+    loadIcon: suspend (String) -> android.graphics.drawable.Drawable?,
+    onClick: () -> Unit
 ) {
     Row(
         Modifier
             .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
