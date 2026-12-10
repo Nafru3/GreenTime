@@ -18,5 +18,6 @@ data class AppLimit(
     val appName: String,
     val type: LimitType,
     val thresholdValue: Float,
-    val thresholdUnit: LimitUnit
+    val thresholdUnit: LimitUnit,
+    val isEnabled: Boolean = true
 )

@@ -2,32 +2,47 @@ package com.example.greentime.views.limit
 
 import android.content.Context
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +50,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -42,16 +59,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.greentime.data.local.AppLimitAccessibilityService
 import com.example.greentime.domain.model.LimitType
 import com.example.greentime.domain.model.LimitUnit
 import com.example.greentime.ui.theme.dark_green
 import com.example.greentime.ui.theme.light_gray
+import com.example.greentime.views.components.AppIcon
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
 
@@ -65,12 +86,14 @@ fun LimitScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val isAccessibilityEnabled = remember { isAccessibilityServiceEnabled(context) }
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { ThemedText(text = "Gestion des Limites", type = TextType.Title) },
+                title = { ThemedText(text = "Contrôle des applications", type = TextType.Title) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -81,94 +104,156 @@ fun LimitScreen(
                 }
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
+        bottomBar = {
+            Button(
                 onClick = { viewModel.openAddModal() },
-                containerColor = dark_green
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = dark_green)
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Ajouter une limite", tint = MaterialTheme.colorScheme.onPrimary)
+                Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White)
+                Spacer(Modifier.size(8.dp))
+                ThemedText("Ajouter une limite", type = TextType.Body, color = Color.White)
             }
         }
     ) { paddingValues ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(
+                top = 8.dp,
+                bottom = 8.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ThemedText(text = "Mes limites configurées", type = TextType.Subtitle)
+            item {
+                ThemedText(
+                    text = "Fixe des limites pour certaines applis\net réduis automatiquement ta consommation.",
+                    type = TextType.Body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             if (!isAccessibilityEnabled) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
                     ) {
-                        ThemedText(
-                            text = "Activez le service d'accessibilité pour permettre le blocage.",
-                            type = TextType.Body
-                        )
-                        Button(onClick = {
-                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        }) {
-                            ThemedText("Configurer le blocage", type = TextType.Caption, color = Color.White)
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ThemedText(
+                                text = "Active le service d'accessibilité pour permettre le blocage.",
+                                type = TextType.Body
+                            )
+                            Button(onClick = {
+                                context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                            }) {
+                                ThemedText("Configurer le blocage", type = TextType.Caption, color = Color.White)
+                            }
                         }
                     }
                 }
             }
 
             if (state.limits.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    ThemedText(
-                        text = "Aucune limite configurée.\nAppuyez sur le bouton + pour en ajouter une.",
-                        type = TextType.Body
-                    )
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        ThemedText(
+                            text = "Aucune limite configurée.\nAppuie sur le bouton pour en ajouter une.",
+                            type = TextType.Body
+                        )
+                    }
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(state.limits) { limit ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { viewModel.openEditModal(limit) },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = light_gray),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                items(state.limits, key = { it.id }) { limit ->
+                    val isExceeded = limit.isEnabled && limit.id in state.exceededLimitIds
+                    val isExpanded = limit.id in state.expandedLimitIds
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .combinedClickable(
+                                onClick = { viewModel.toggleLimitExpanded(limit.id) },
+                                onDoubleClick = { viewModel.openEditModal(limit) },
+                                onLongClick = { viewModel.openEditModal(limit) }
+                            ),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = light_gray),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                AppIcon(
+                                    packageName = limit.packageName,
+                                    loadIcon = viewModel::loadIcon,
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(11.dp))
+                                )
                                 Column(modifier = Modifier.weight(1f)) {
-                                    ThemedText(text = limit.appName, type = TextType.Subtitle)
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    val actionText = if (limit.type == LimitType.BLOCK) "Bloquer" else "Notification"
-                                    val unitText = if (limit.thresholdUnit == LimitUnit.HOURS) "heures" else "g de CO2"
+                                    ThemedText(limit.appName, type = TextType.Subtitle)
                                     ThemedText(
-                                        text = "Action : $actionText | Seuil : ${limit.thresholdValue} $unitText",
-                                        type = TextType.Caption
+                                        text = limitSummary(limit),
+                                        type = TextType.Caption,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                IconButton(onClick = { viewModel.deleteLimit(limit.id) }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Delete,
-                                        contentDescription = "Supprimer",
-                                        tint = MaterialTheme.colorScheme.error
+                                Switch(
+                                    checked = limit.isEnabled,
+                                    onCheckedChange = { viewModel.setLimitEnabled(limit.id, it) }
+                                )
+                            }
+                            if (isExpanded) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(Color(0xFFE8F4EB))
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    ThemedText(
+                                        if (isExceeded) {
+                                            "Tu as dépassé la limite aujourd'hui !"
+                                        } else {
+                                            "Que faire lorsque la limite est atteinte ?"
+                                        },
+                                        type = TextType.Body
+                                    )
+                                    LimitActionOption(
+                                        title = "Notifier (recommandé)",
+                                        icon = Icons.Filled.Notifications,
+                                        selected = limit.type == LimitType.NOTIFY,
+                                        onClick = {
+                                            viewModel.updateLimitType(limit.id, LimitType.NOTIFY)
+                                        }
+                                    )
+                                    LimitActionOption(
+                                        title = "Bloquer l'accès",
+                                        icon = Icons.Filled.Lock,
+                                        selected = limit.type == LimitType.BLOCK,
+                                        onClick = {
+                                            viewModel.updateLimitType(limit.id, LimitType.BLOCK)
+                                        }
                                     )
                                 }
                             }
@@ -189,104 +274,256 @@ fun LimitScreen(
                 },
                 text = {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 520.dp)
+                            .verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        if (state.selectedApp == null) {
-                            ThemedText(text = "Sélectionnez une application :", type = TextType.Body)
+                        val selectedApp = state.selectedApp
+                        if (selectedApp == null) {
+                            ThemedText(
+                                text = "Choisis l'application à encadrer",
+                                type = TextType.Subtitle
+                            )
+                            OutlinedTextField(
+                                value = state.appSearchQuery,
+                                onValueChange = viewModel::setAppSearchQuery,
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Filled.Search,
+                                        contentDescription = null
+                                    )
+                                },
+                                placeholder = {
+                                    ThemedText("Rechercher une application", type = TextType.Body)
+                                }
+                            )
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(200.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                items(state.installedApps) { app ->
+                                if (state.selectableApps.isEmpty()) {
+                                    item {
+                                        ThemedText(
+                                            text = if (state.appSearchQuery.isBlank()) {
+                                                "Aucune application disponible."
+                                            } else {
+                                                "Aucune application trouvée."
+                                            },
+                                            modifier = Modifier.padding(12.dp),
+                                            type = TextType.Body,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                items(state.selectableApps, key = { it.packageName }) { app ->
                                     Surface(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable { viewModel.selectApp(app) },
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
                                     ) {
-                                        ThemedText(
-                                            text = app.label,
-                                            modifier = Modifier.padding(12.dp),
-                                            type = TextType.Body
-                                        )
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(10.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            AppIcon(
+                                                packageName = app.packageName,
+                                                loadIcon = viewModel::loadIcon,
+                                                modifier = Modifier
+                                                    .size(40.dp)
+                                                    .clip(RoundedCornerShape(9.dp))
+                                            )
+                                            Column {
+                                                ThemedText(
+                                                    app.label,
+                                                    type = TextType.Body,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                ThemedText(
+                                                    app.packageName,
+                                                    type = TextType.Caption,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
                         } else {
-                            ThemedText(text = "Application : ${state.selectedApp?.label}", type = TextType.Subtitle)
-
-                            ThemedText(text = "Type de limite :", type = TextType.Body)
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                                    .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.clickable { viewModel.setLimitType(LimitType.BLOCK) }
-                                ) {
-                                    RadioButton(
-                                        selected = state.limitType == LimitType.BLOCK,
-                                        onClick = { viewModel.setLimitType(LimitType.BLOCK) }
-                                    )
-                                    ThemedText("Bloquer", type = TextType.Body)
+                                AppIcon(
+                                    packageName = selectedApp.packageName,
+                                    loadIcon = viewModel::loadIcon,
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(9.dp))
+                                )
+                                ThemedText(
+                                    text = selectedApp.label,
+                                    modifier = Modifier.weight(1f),
+                                    type = TextType.Subtitle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                TextButton(onClick = viewModel::chooseAnotherApp) {
+                                    ThemedText("Changer", type = TextType.Caption, color = dark_green)
                                 }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.clickable { viewModel.setLimitType(LimitType.NOTIFY) }
-                                ) {
-                                    RadioButton(
+                            }
+
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ThemedText("Quand la limite est atteinte", type = TextType.Subtitle)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    LimitChoiceCard(
+                                        title = "M'avertir",
+                                        description = "Recevoir une notification",
+                                        icon = Icons.Filled.Notifications,
                                         selected = state.limitType == LimitType.NOTIFY,
+                                        modifier = Modifier.weight(1f),
                                         onClick = { viewModel.setLimitType(LimitType.NOTIFY) }
                                     )
-                                    ThemedText("Notification", type = TextType.Body)
+                                    LimitChoiceCard(
+                                        title = "Bloquer",
+                                        description = "Empêcher l'ouverture",
+                                        icon = Icons.Filled.Lock,
+                                        selected = state.limitType == LimitType.BLOCK,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { viewModel.setLimitType(LimitType.BLOCK) }
+                                    )
                                 }
                             }
 
-                            ThemedText(text = "Unité et seuil :", type = TextType.Body)
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.clickable { viewModel.setLimitUnit(LimitUnit.HOURS) }
-                                ) {
-                                    RadioButton(
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ThemedText("Critère de la limite", type = TextType.Subtitle)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    LimitChoiceCard(
+                                        title = "Temps d'écran",
+                                        description = "Heures par jour",
+                                        icon = Icons.Filled.AccessTime,
                                         selected = state.limitUnit == LimitUnit.HOURS,
+                                        modifier = Modifier.weight(1f),
                                         onClick = { viewModel.setLimitUnit(LimitUnit.HOURS) }
                                     )
-                                    ThemedText("Heures", type = TextType.Body)
-                                }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.clickable { viewModel.setLimitUnit(LimitUnit.GRAMS_CO2) }
-                                ) {
-                                    RadioButton(
+                                    LimitChoiceCard(
+                                        title = "Empreinte CO₂",
+                                        description = "Grammes par jour",
+                                        icon = Icons.Filled.Eco,
                                         selected = state.limitUnit == LimitUnit.GRAMS_CO2,
+                                        modifier = Modifier.weight(1f),
                                         onClick = { viewModel.setLimitUnit(LimitUnit.GRAMS_CO2) }
                                     )
-                                    ThemedText("g de CO2", type = TextType.Body)
                                 }
                             }
 
-                            OutlinedTextField(
-                                value = state.thresholdInput,
-                                onValueChange = { viewModel.setThreshold(it) },
-                                label = { ThemedText(if (state.limitUnit == LimitUnit.HOURS) "Nombre d'heures" else "Grammes de CO2", type = TextType.Caption) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                            if (state.limitUnit == LimitUnit.HOURS) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    OutlinedTextField(
+                                        value = state.thresholdHoursInput,
+                                        onValueChange = viewModel::setThresholdHours,
+                                        modifier = Modifier.weight(1f),
+                                        label = { ThemedText("Heures", type = TextType.Caption) },
+                                        suffix = { ThemedText("h", type = TextType.Caption) },
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Number
+                                        ),
+                                        singleLine = true
+                                    )
+                                    OutlinedTextField(
+                                        value = state.thresholdMinutesInput,
+                                        onValueChange = viewModel::setThresholdMinutes,
+                                        modifier = Modifier.weight(1f),
+                                        label = { ThemedText("Minutes", type = TextType.Caption) },
+                                        suffix = { ThemedText("min", type = TextType.Caption) },
+                                        supportingText = {
+                                            if (state.thresholdMinutesInput.toIntOrNull()
+                                                    ?.let { it > 59 } == true
+                                            ) {
+                                                ThemedText(
+                                                    "Maximum : 59",
+                                                    type = TextType.Caption,
+                                                    color = MaterialTheme.colorScheme.error
+                                                )
+                                            }
+                                        },
+                                        isError = state.thresholdMinutesInput.toIntOrNull()
+                                            ?.let { it > 59 } == true,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Number
+                                        ),
+                                        singleLine = true
+                                    )
+                                }
+                                ThemedText(
+                                    "Temps maximum d'utilisation par jour.",
+                                    type = TextType.Caption,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                OutlinedTextField(
+                                    value = state.thresholdInput,
+                                    onValueChange = viewModel::setThreshold,
+                                    label = {
+                                        ThemedText("Limite quotidienne", type = TextType.Caption)
+                                    },
+                                    supportingText = {
+                                        ThemedText(
+                                            "Émissions maximales estimées par jour.",
+                                            type = TextType.Caption,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    trailingIcon = {
+                                        ThemedText(
+                                            "g CO₂ / jour",
+                                            type = TextType.Caption,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Decimal
+                                    ),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true
+                                )
+                            }
                         }
                     }
                 },
                 confirmButton = {
                     if (state.selectedApp != null) {
                         Button(
-                            onClick = { viewModel.saveLimit() },
+                            onClick = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.POST_NOTIFICATIONS
+                                    ) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notificationPermissionLauncher.launch(
+                                        Manifest.permission.POST_NOTIFICATIONS
+                                    )
+                                }
+                                viewModel.saveLimit()
+                            },
+                            enabled = state.isThresholdValid,
                             colors = ButtonDefaults.buttonColors(containerColor = dark_green)
                         ) {
                             ThemedText("Enregistrer", type = TextType.Caption, color = Color.White)
@@ -294,15 +531,128 @@ fun LimitScreen(
                     }
                 },
                 dismissButton = {
-                    Button(
-                        onClick = { viewModel.closeAddModal() },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
-                    ) {
-                        ThemedText("Annuler", type = TextType.Caption, color = Color.White)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.editingLimitId?.let { editingLimitId ->
+                            Button(
+                                onClick = {
+                                    viewModel.deleteLimit(editingLimitId)
+                                    viewModel.closeAddModal()
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                            ) {
+                                ThemedText("Supprimer", type = TextType.Caption, color = Color.White)
+                            }
+                        }
+                        Button(
+                            onClick = { viewModel.closeAddModal() },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                        ) {
+                            ThemedText("Annuler", type = TextType.Caption, color = Color.White)
+                        }
                     }
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun LimitActionOption(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = dark_green,
+            modifier = Modifier.size(20.dp)
+        )
+        ThemedText(
+            title,
+            type = TextType.Caption,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 10.dp)
+        )
+        RadioButton(selected = selected, onClick = onClick)
+    }
+}
+
+@Composable
+private fun LimitChoiceCard(
+    title: String,
+    description: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        },
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (selected) dark_green else MaterialTheme.colorScheme.outlineVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (selected) dark_green else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+                RadioButton(selected = selected, onClick = onClick)
+            }
+            ThemedText(
+                title,
+                type = TextType.Body,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            ThemedText(
+                description,
+                type = TextType.Caption,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+private fun limitSummary(limit: com.example.greentime.domain.model.AppLimit): String {
+    val value = if (limit.thresholdValue % 1f == 0f) {
+        limit.thresholdValue.toInt().toString()
+    } else {
+        limit.thresholdValue.toString()
+    }
+    return if (limit.thresholdUnit == LimitUnit.HOURS) {
+        "Limite : $value h / jour"
+    } else {
+        "Limite : $value g de CO₂ / jour"
     }
 }
 

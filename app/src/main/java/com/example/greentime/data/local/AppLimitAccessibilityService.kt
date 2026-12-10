@@ -13,6 +13,7 @@ import com.example.greentime.domain.model.ImpactCalculator
 import com.example.greentime.domain.model.ImpactFactors
 import com.example.greentime.domain.model.TimeRange
 import com.example.greentime.domain.repository.AppLimitRepository
+import com.example.greentime.domain.repository.LimitNotificationRepository
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
 
@@ -20,6 +21,9 @@ import jakarta.inject.Inject
 class AppLimitAccessibilityService : AccessibilityService() {
     @Inject
     lateinit var limitRepository: AppLimitRepository
+
+    @Inject
+    lateinit var notificationRepository: LimitNotificationRepository
 
     private val usageStats by lazy {
         getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -30,7 +34,7 @@ class AppLimitAccessibilityService : AccessibilityService() {
         if (packageName == packageNameOfThisApp()) return
 
         val limit = limitRepository.getLimits().firstOrNull {
-            it.packageName == packageName && it.type == LimitType.BLOCK
+            it.packageName == packageName && it.isEnabled
         } ?: return
 
         val range = TimeRange.today()
@@ -66,13 +70,18 @@ class AppLimitAccessibilityService : AccessibilityService() {
         }
 
         if (exceeded) {
-            performGlobalAction(GLOBAL_ACTION_HOME)
-            startActivity(
-                Intent(this, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    putExtra(EXTRA_BLOCKED_PACKAGE, packageName)
-                }
-            )
+            if (limit.type == LimitType.BLOCK) {
+                notificationRepository.showBlockedNotification(limit)
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                startActivity(
+                    Intent(this, MainActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        putExtra(EXTRA_BLOCKED_PACKAGE, packageName)
+                    }
+                )
+            } else {
+                notificationRepository.showLimitNotification(limit)
+            }
         }
     }
 
