@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.greentime.ui.theme.black
 
 enum class TextType {
     Title,
@@ -22,7 +21,7 @@ fun ThemedText(
     text: String,
     modifier: Modifier = Modifier,
     type: TextType = TextType.Body,
-    color: Color = black,
+    color: Color? = null,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip
@@ -45,7 +44,7 @@ fun ThemedText(
         modifier = modifier,
         style = style,
         fontWeight = fontWeight,
-        color = color,
+        color = color ?: MaterialTheme.colorScheme.onSurface,
         textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow

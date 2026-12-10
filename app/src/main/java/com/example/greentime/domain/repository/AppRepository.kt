@@ -26,7 +26,7 @@ class AppRepositoryImpl @Inject constructor(
     private val iconSource: AppIconDataSource,
     private val usageStats: UsageStatsDataSource,
     private val networkStats: NetworkStatsDataSource,
-    @IoDispatcher private val io: CoroutineDispatcher
+    @param:IoDispatcher private val io: CoroutineDispatcher
 ) : AppRepository {
 
     override suspend fun getAllInstalledApps(): List<InstalledApp> = withContext(io) {

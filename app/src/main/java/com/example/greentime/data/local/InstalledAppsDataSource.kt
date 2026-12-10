@@ -4,26 +4,38 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import com.example.greentime.domain.model.AppCategory
 import com.example.greentime.domain.model.InstalledApp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
 
 class InstalledAppsDataSource @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) {
     fun getInstalledApps(): List<InstalledApp> {
         val pm = context.packageManager
-        return pm.getInstalledApplications(PackageManager.GET_META_DATA).map {
-            InstalledApp(
-                packageName = it.packageName,
-                label = pm.getApplicationLabel(it).toString(),
-                uid = it.uid,
-                isSystemApp = (it.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
-                category = it.toAppCategory()
-            )
+        return pm.getInstalledApplications(PackageManager.GET_META_DATA)
+            .map { it.toInstalledApp(pm) }
+    }
+
+    fun getInstalledApp(packageName: String): InstalledApp? {
+        val pm = context.packageManager
+        return try {
+            pm.getApplicationInfo(packageName, 0).toInstalledApp(pm)
+        } catch (exception: PackageManager.NameNotFoundException) {
+            Log.i(TAG, "Application désinstallée pendant la vérification: $packageName")
+            null
         }
     }
+
+    private fun ApplicationInfo.toInstalledApp(packageManager: PackageManager) = InstalledApp(
+        packageName = packageName,
+        label = packageManager.getApplicationLabel(this).toString(),
+        uid = uid,
+        isSystemApp = (flags and ApplicationInfo.FLAG_SYSTEM) != 0,
+        category = toAppCategory()
+    )
 
     private fun ApplicationInfo.toAppCategory(): AppCategory {
         // Avant Android 8, la catégorie n'existe pas
@@ -45,5 +57,9 @@ class InstalledAppsDataSource @Inject constructor(
             ApplicationInfo.CATEGORY_PRODUCTIVITY -> AppCategory.PRODUCTIVITY
             else -> AppCategory.OTHER
         }
+    }
+
+    private companion object {
+        const val TAG = "InstalledApps"
     }
 }

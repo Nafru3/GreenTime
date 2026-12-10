@@ -1,5 +1,6 @@
 package com.example.greentime.views.components
 
+import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,12 +16,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.greentime.ui.theme.dark_green
-import com.example.greentime.ui.theme.gray
-import com.example.greentime.ui.theme.light_gray
-import com.example.greentime.views.stats.StatsViewModel
 import java.util.Locale
 
 @Preview(showBackground = true, widthDp = 412, heightDp = 100)
@@ -29,9 +27,12 @@ fun ItemApplication(
     name: String = "Youtube",
     packageName: String = "com.google.android.youtube",
     valuePercent: Int = 50,
-    valueCarbon: Double = 5.5
+    valueCarbon: Double = 5.5,
+    loadIcon: suspend (String) -> Drawable? = { null }
 ) {
-    val viewModel: StatsViewModel = hiltViewModel()
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val progressColor = MaterialTheme.colorScheme.primary
+
     Row(
         modifier = modifier
             .fillMaxWidth(),
@@ -40,7 +41,7 @@ fun ItemApplication(
     ) {
         AppIcon(
             packageName = packageName,
-            loadIcon = viewModel::loadIcon,
+            loadIcon = loadIcon,
             modifier = Modifier.size(40.dp)
         )
 
@@ -48,7 +49,12 @@ fun ItemApplication(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            ThemedText(name, type = TextType.Subtitle)
+            ThemedText(
+                text = name,
+                type = TextType.Subtitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
 
             Canvas(
                 modifier = Modifier
@@ -57,13 +63,13 @@ fun ItemApplication(
             ) {
                 val greenWidth = (valuePercent.toFloat() / 100) * size.width
                 drawRoundRect(
-                    color = light_gray,
+                    color = trackColor,
                     topLeft = Offset(0.0f, 0.0f),
                     size = size,
                     cornerRadius = CornerRadius(120f, 120f)
                 )
                 drawRoundRect(
-                    color = dark_green,
+                    color = progressColor,
                     topLeft = Offset(0.0f, 0.0f),
                     size = Size(greenWidth, size.height),
                     cornerRadius = CornerRadius(120f, 120f)
@@ -76,7 +82,11 @@ fun ItemApplication(
         ) {
             ThemedText(text = "$valuePercent%", type = TextType.Subtitle)
             val (formattedVal, unit) = formatMass(valueCarbon)
-            ThemedText(text = "$formattedVal $unit CO2", color = gray, type = TextType.Caption)
+            ThemedText(
+                text = "$formattedVal $unit CO2",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                type = TextType.Caption
+            )
         }
     }
 }

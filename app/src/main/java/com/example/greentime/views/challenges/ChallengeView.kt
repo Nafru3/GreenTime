@@ -36,6 +36,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,11 +54,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 
 private val FlameOrange = Color(0xFFFF8A32)
-private val StreakBackground = Color(0xFFFFF5DE)
-private val Green = Color(0xFF168456)
-private val GreenSoft = Color(0xFFE8F4EB)
-private val RewardGreen = Color(0xFFE5F2E7)
-
 @Composable
 fun ChallengeScreen(
     onContinue: () -> Unit,
@@ -63,13 +61,15 @@ fun ChallengeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
+    var hasLoadedOnce by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.load()
+        hasLoadedOnce = true
     }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.load()
+            if (event == Lifecycle.Event.ON_RESUME && hasLoadedOnce) viewModel.load()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -88,7 +88,7 @@ fun ChallengeScreen(
             if (state.isLoading && state.weekDays.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Green)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                 }
             } else {
@@ -121,7 +121,7 @@ private fun ChallengeHeader() {
         Icon(
             imageVector = Icons.Filled.LocalFireDepartment,
             contentDescription = null,
-            tint = Green,
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(30.dp)
         )
         Spacer(Modifier.width(10.dp))
@@ -141,7 +141,10 @@ private fun StreakCard(state: ChallengeUiState) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = StreakBackground)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        )
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -163,14 +166,14 @@ private fun StreakCard(state: ChallengeUiState) {
                 Text(
                     "🏅 ${nextMilestone(state.streakDays)} jours",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
             LinearProgressIndicator(
                 progress = { milestoneProgress(state.streakDays) },
                 modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
-                color = Green,
-                trackColor = Color(0xFFDCE9E1),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 drawStopIndicator = {}
             )
         }
@@ -179,7 +182,7 @@ private fun StreakCard(state: ChallengeUiState) {
 
 @Composable
 private fun DailyGoalCard(state: ChallengeUiState) {
-    val statusColor = if (state.isUnderLimit) Green else FlameOrange
+    val statusColor = if (state.isUnderLimit) MaterialTheme.colorScheme.primary else FlameOrange
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -217,7 +220,7 @@ private fun DailyGoalCard(state: ChallengeUiState) {
                 progress = { state.dailyProgress },
                 modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
                 color = statusColor,
-                trackColor = GreenSoft,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 drawStopIndicator = {}
             )
             Text(
@@ -251,8 +254,8 @@ private fun WeekCard(days: List<ChallengeDayUi>) {
                                 .size(34.dp)
                                 .background(
                                     when {
-                                        day.isCompleted -> Green
-                                        day.isToday -> GreenSoft
+                                        day.isCompleted -> MaterialTheme.colorScheme.primary
+                                        day.isToday -> MaterialTheme.colorScheme.primaryContainer
                                         else -> MaterialTheme.colorScheme.surfaceVariant
                                     },
                                     CircleShape
@@ -265,7 +268,8 @@ private fun WeekCard(days: List<ChallengeDayUi>) {
                                 Text(
                                     day.date,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = if (day.isToday) Green else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (day.isToday) MaterialTheme.colorScheme.onPrimaryContainer
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
@@ -291,13 +295,21 @@ private fun RewardCard(streakDays: Int) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = RewardGreen)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        )
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Filled.Eco, contentDescription = null, tint = Green, modifier = Modifier.size(30.dp))
+            Icon(
+                Icons.Filled.Eco,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(30.dp)
+            )
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
                     if (allRewardsUnlocked) "Tous les paliers débloqués" else "Prochaine récompense",
@@ -312,7 +324,12 @@ private fun RewardCard(streakDays: Int) {
                     if (allRewardsUnlocked) "Série légendaire !" else "$rewardName · encore ${milestone - streakDays} jours"
                 )
             }
-            Icon(Icons.Filled.Park, contentDescription = null, tint = Green, modifier = Modifier.size(42.dp))
+            Icon(
+                Icons.Filled.Park,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(42.dp)
+            )
         }
     }
 }

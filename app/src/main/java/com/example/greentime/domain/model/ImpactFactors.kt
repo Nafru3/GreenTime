@@ -35,11 +35,13 @@ data class ImpactFactors(
 
 class ImpactCalculator @Inject constructor() {
 
+    private val factors = ImpactFactors()
+
     fun calculate(
         foregroundTimeMs: Long,
         totalBytes: Long,
         category: AppCategory,
-        f: ImpactFactors
+        f: ImpactFactors = factors
     ): EnvironmentalImpact {
         val hours = foregroundTimeMs / 3_600_000.0
         val gigabytes = totalBytes / 1_000_000_000.0

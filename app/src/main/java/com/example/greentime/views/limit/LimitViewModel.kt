@@ -43,7 +43,6 @@ data class LimitUiState(
             val query = appSearchQuery.trim().lowercase(Locale.ROOT)
             return installedApps
                 .asSequence()
-                .filterNot { it.label.equals(it.packageName, ignoreCase = true) }
                 .filter {
                     query.isBlank() ||
                         it.label.lowercase(Locale.ROOT).contains(query) ||
@@ -69,7 +68,7 @@ class LimitViewModel @Inject constructor(
     private val repository: AppRepository,
     private val limitRepository: AppLimitRepository,
     private val impactCalculator: ImpactCalculator,
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LimitUiState())
@@ -87,7 +86,8 @@ class LimitViewModel @Inject constructor(
             val usageByPackage = repository.getAppsWithUsage(TimeRange.today())
                 .associateBy { it.app.packageName }
             val exceededIds = limits.filter { limit ->
-                val usage = usageByPackage[limit.packageName]?.usage ?: return@filter false
+                val appWithUsage = usageByPackage[limit.packageName] ?: return@filter false
+                val usage = appWithUsage.usage
                 val exceeded = when (limit.thresholdUnit) {
                     LimitUnit.HOURS ->
                         usage.foregroundTimeMs > limit.thresholdValue * 3_600_000L
@@ -95,8 +95,7 @@ class LimitViewModel @Inject constructor(
                         impactCalculator.calculate(
                             usage.foregroundTimeMs,
                             usage.totalBytes,
-                            AppCategory.OTHER,
-                            ImpactFactors()
+                            appWithUsage.app.category
                         ).co2Kg * 1000.0 > limit.thresholdValue
                     }
                 }
@@ -158,7 +157,7 @@ class LimitViewModel @Inject constructor(
     }
 
     fun selectApp(app: InstalledApp) {
-        if (app.isSystemApp || app.packageName == context.packageName) return
+        if (app.packageName == context.packageName) return
         _state.update { it.copy(selectedApp = app) }
     }
 
@@ -229,7 +228,6 @@ class LimitViewModel @Inject constructor(
 
     fun saveLimit() {
         val app = _state.value.selectedApp ?: return
-        if (_state.value.editingLimitId == null && app.isSystemApp) return
         val currentState = _state.value
         if (!currentState.isThresholdValid) return
         val value = when (currentState.limitUnit) {
