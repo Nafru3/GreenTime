@@ -363,7 +363,7 @@ private fun RankingRow(profile: SocialProfile, rank: Int, isCurrentUser: Boolean
                     type = TextType.Subtitle
                 )
                 ThemedText(
-                    "${formatNumber(profile.co2Kg)} kg CO₂e aujourd'hui",
+                    "${formatNumber(profile.co2Kg * 1_000.0)} g CO₂e aujourd'hui",
                     type = TextType.Caption
                 )
             }
