@@ -1,4 +1,4 @@
-package com.example.greentime.views.home
+package com.example.greentime.views.apps
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

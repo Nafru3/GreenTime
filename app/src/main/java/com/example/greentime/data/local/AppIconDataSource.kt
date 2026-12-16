@@ -7,7 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
 
 class AppIconDataSource @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) {
     fun getIcon(packageName: String): Drawable? = try {
         context.packageManager.getApplicationIcon(packageName)

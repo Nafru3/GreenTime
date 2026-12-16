@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.greentime.domain.model.EnvironmentalImpact
 import com.example.greentime.domain.model.ImpactCalculator
-import com.example.greentime.domain.model.ImpactFactors
 import com.example.greentime.domain.model.SocialAccount
 import com.example.greentime.domain.model.SocialProfile
 import com.example.greentime.domain.model.TimeRange
@@ -37,8 +36,6 @@ class SocialViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(SocialUiState())
     val state = _state.asStateFlow()
-
-    private val factors = ImpactFactors()
 
     init {
         refresh()
@@ -155,8 +152,7 @@ class SocialViewModel @Inject constructor(
             total + calculator.calculate(
                 foregroundTimeMs = item.usage.foregroundTimeMs,
                 totalBytes = item.usage.totalBytes,
-                category = item.app.category,
-                f = factors
+                category = item.app.category
             )
         }
     }

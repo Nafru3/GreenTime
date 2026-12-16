@@ -1,17 +1,16 @@
 package com.example.greentime
 
-import android.os.Bundle
 import android.net.Uri
+import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -21,7 +20,6 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +33,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -45,17 +44,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.greentime.ui.theme.GreenTimeTheme
+import com.example.greentime.views.apps.AppDetailsScreen
 import com.example.greentime.views.challenges.ChallengeScreen
 import com.example.greentime.views.home.HomeScreen
-import com.example.greentime.views.home.AppDetailsScreen
 import com.example.greentime.views.limit.LimitScreen
 import com.example.greentime.views.permission.PermissionView
 import com.example.greentime.views.permission.PermissionViewModel
-import com.example.greentime.views.social.SocialView
-import com.example.greentime.views.social.SocialLoginView
 import com.example.greentime.views.session.SessionViewModel
+import com.example.greentime.views.social.SocialLoginView
+import com.example.greentime.views.social.SocialView
 import com.example.greentime.views.stats.StatScreen
-import com.example.greentime.views.stats.StatsScreen
 import com.example.greentime.views.welcome.WelcomeScreen
 import com.example.test.BarChartFilled
 import com.example.test.BarChartOutlined
@@ -69,16 +67,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(
-                android.graphics.Color.TRANSPARENT,
-                android.graphics.Color.TRANSPARENT
-            ),
-            navigationBarStyle = SystemBarStyle.light(
-                android.graphics.Color.TRANSPARENT,
-                android.graphics.Color.TRANSPARENT
-            )
-        )
+        enableEdgeToEdge()
         setContent {
             GreenTimeTheme {
                 GreenTimeApp()
@@ -135,9 +124,9 @@ enum class Destinations(
 @Composable
 fun GreenTimeApp() {
     val context = LocalContext.current
-    val permissionViewModel = remember { PermissionViewModel() }
+    val permissionViewModel: PermissionViewModel = hiltViewModel()
     val sessionViewModel: SessionViewModel = hiltViewModel()
-    val authenticationState by sessionViewModel.isAuthenticated.collectAsState()
+    val authenticationState by sessionViewModel.isAuthenticated.collectAsStateWithLifecycle()
     // État mémorisé pour savoir si l'accès aux stats d'utilisation est autorisé
     var isAuthorized by remember { mutableStateOf(permissionViewModel.hasUsagePermission(context)) }
 

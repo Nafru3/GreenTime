@@ -34,24 +34,32 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.greentime.ui.theme.dark_green
+import com.example.greentime.views.apps.AppImpactUi
 import com.example.greentime.views.components.AppIcon
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
@@ -72,11 +80,17 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var hasLoadedOnce by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.load()
+        hasLoadedOnce = true
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.load()
+            if (event == Lifecycle.Event.ON_RESUME && hasLoadedOnce) viewModel.load()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -109,6 +123,15 @@ fun HomeScreen(
                 }
 
                 else -> {
+                    state.errorMessage?.let { message ->
+                        item {
+                            Text(
+                                text = message,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                     item { ImpactHeroCard(state.co2Kg, state.co2ChangePercent) }
                     item { StatsRow(state) }
                     item { AppsCard(state.topApps, viewModel::loadIcon, onAppClick) }
@@ -218,6 +241,7 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
 
 @Composable
 private fun StatsRow(state: HomeUiState) {
+    val locale = LocalConfiguration.current.locales[0]
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -231,19 +255,19 @@ private fun StatsRow(state: HomeUiState) {
             StatItem(
                 icon = Icons.Filled.WaterDrop,
                 tint = WaterBlue,
-                value = String.format(Locale.getDefault(), "%.1f L", state.waterLiters),
+                value = String.format(locale, "%.1f L", state.waterLiters),
                 label = "d'eau"
             )
             StatItem(
                 icon = Icons.Filled.Bolt,
                 tint = EnergyGreen,
-                value = String.format(Locale.getDefault(), "%.2f kWh", state.energyKwh),
+                value = String.format(locale, "%.2f kWh", state.energyKwh),
                 label = "d'énergie"
             )
             StatItem(
                 icon = Icons.Filled.Park,
                 tint = GreenMid,
-                value = String.format(Locale.getDefault(), "%.1f j", state.treeDays),
+                value = String.format(locale, "%.1f j", state.treeDays),
                 label = "d'absorption d'un arbre"
             )
         }
@@ -324,8 +348,15 @@ private fun AppRow(
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                ThemedText(text = app.label, type = TextType.Subtitle)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ThemedText(
+                    text = app.label,
+                    modifier = Modifier.weight(1f),
+                    type = TextType.Subtitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.width(8.dp))
                 ThemedText(
                     text = "${(app.share * 100).toInt()} %",
                     type = TextType.Subtitle

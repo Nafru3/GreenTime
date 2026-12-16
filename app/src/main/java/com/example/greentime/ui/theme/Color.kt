@@ -11,9 +11,9 @@ val GreenTertiary = Color(0xFF98C369)
 val MintLight = Color(0xFFD8F2E2)
 val GreenSoft = Color(0xFFE8F3EC)
 
-// Arrière-plans et surfaces (Thème Clair) - Utilise la nuance de fond éco au lieu du blanc pur
+// Arrière-plans et surfaces du thème clair
 val BackgroundLight = Color(0xFFF4F7F5)
-val SurfaceLight = BackgroundLight
+val SurfaceLight = Color(0xFFFFFFFF)
 val SurfaceVariantLight = Color(0xFFE2EBE5)
 
 val TextPrimary = Color(0xFF18221C)

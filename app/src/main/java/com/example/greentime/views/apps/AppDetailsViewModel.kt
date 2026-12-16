@@ -1,9 +1,8 @@
-package com.example.greentime.views.home
+package com.example.greentime.views.apps
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.greentime.domain.model.ImpactCalculator
-import com.example.greentime.domain.model.ImpactFactors
 import com.example.greentime.domain.model.TimeRange
 import com.example.greentime.domain.repository.AppRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,12 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class AppDetailsUiState(
-    val app: AppImpactUi? = null,
-    val isLoading: Boolean = false,
-    val errorMessage: String? = null
-)
-
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
     private val repository: AppRepository,
@@ -28,8 +21,6 @@ class AppDetailsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(AppDetailsUiState())
     val state = _state.asStateFlow()
-    private val factors = ImpactFactors()
-
     fun load(packageName: String) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, errorMessage = null) }
@@ -53,15 +44,13 @@ class AppDetailsViewModel @Inject constructor(
                 val impact = calculator.calculate(
                     foregroundTimeMs = appWithUsage.usage.foregroundTimeMs,
                     totalBytes = appWithUsage.usage.totalBytes,
-                    category = appWithUsage.app.category,
-                    f = factors
+                    category = appWithUsage.app.category
                 )
                 val totalCo2 = appsWithUsage.sumOf { item ->
                     calculator.calculate(
                         foregroundTimeMs = item.usage.foregroundTimeMs,
                         totalBytes = item.usage.totalBytes,
-                        category = item.app.category,
-                        f = factors
+                        category = item.app.category
                     ).co2Kg
                 }
 
