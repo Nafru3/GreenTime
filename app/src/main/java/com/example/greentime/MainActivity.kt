@@ -1,6 +1,7 @@
 package com.example.greentime
 
 import android.os.Bundle
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -37,13 +38,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.greentime.ui.theme.GreenTimeTheme
 import com.example.greentime.views.challenges.ChallengeScreen
 import com.example.greentime.views.home.HomeScreen
+import com.example.greentime.views.home.AppDetailsScreen
 import com.example.greentime.views.limit.LimitScreen
 import com.example.greentime.views.permission.PermissionView
 import com.example.greentime.views.permission.PermissionViewModel
@@ -280,9 +284,30 @@ fun AppNavHost(
             )
         }
         composable(Destinations.Home.route) {
-            HomeScreen(onNavigateToLimit = { navController.navigate("limit") })
+            HomeScreen(
+                onNavigateToLimit = { navController.navigate("limit") },
+                onAppClick = { packageName ->
+                    navController.navigate("app-details/${Uri.encode(packageName)}")
+                }
+            )
         }
-        composable(Destinations.Stats.route) { StatScreen() }
+        composable(
+            route = "app-details/{packageName}",
+            arguments = listOf(navArgument("packageName") { type = NavType.StringType })
+        ) { backStackEntry ->
+            AppDetailsScreen(
+                packageName = Uri.decode(backStackEntry.arguments?.getString("packageName").orEmpty()),
+                onBackClick = { navController.popBackStack() },
+                onAddLimit = { navController.navigate("limit") }
+            )
+        }
+        composable(Destinations.Stats.route) {
+            StatScreen(
+                onAppClick = { packageName ->
+                    navController.navigate("app-details/${Uri.encode(packageName)}")
+                }
+            )
+        }
         composable(Destinations.Challenges.route) {
             ChallengeScreen(onContinue = {
                 navController.navigate(Destinations.Home.route) {

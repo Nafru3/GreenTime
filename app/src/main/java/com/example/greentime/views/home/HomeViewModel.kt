@@ -83,7 +83,12 @@ class HomeViewModel @Inject constructor(
                         packageName = item.app.packageName,
                         label = item.app.label,
                         share = if (total.co2Kg > 0) (impact.co2Kg / total.co2Kg).toFloat() else 0f,
-                        co2Kg = impact.co2Kg
+                        co2Kg = impact.co2Kg,
+                        energyKwh = impact.energyKwh,
+                        waterLiters = impact.waterLiters,
+                        treeDays = impact.treeDays,
+                        foregroundTimeMs = item.usage.foregroundTimeMs,
+                        totalBytes = item.usage.totalBytes
                     )
                 }
 

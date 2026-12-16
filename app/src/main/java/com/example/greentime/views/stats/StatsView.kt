@@ -1,6 +1,7 @@
 package com.example.greentime.views.stats
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -57,6 +59,7 @@ private val MintGreen = Color(0xFFA8E0BA)
 @Composable
 fun StatsScreen(
     modifier: Modifier = Modifier,
+    onAppClick: (String) -> Unit = {},
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -197,7 +200,11 @@ fun StatsScreen(
 
                 items(state.appStats) { appStat ->
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) {
+                                onAppClick(appStat.packageName)
+                            },
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
@@ -219,9 +226,10 @@ fun StatsScreen(
 @Composable
 fun StatScreen(
     modifier: Modifier = Modifier,
+    onAppClick: (String) -> Unit = {},
     viewModel: StatsViewModel = hiltViewModel()
 ) {
-    StatsScreen(modifier = modifier, viewModel = viewModel)
+    StatsScreen(modifier = modifier, onAppClick = onAppClick, viewModel = viewModel)
 }
 
 private fun formatMass(kg: Double): Pair<String, String> =
