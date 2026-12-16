@@ -23,8 +23,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.example.greentime.views.components.TextType
+import com.example.greentime.views.components.ThemedText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -82,18 +82,15 @@ fun WelcomeScreen(
                     modifier = Modifier.size(44.dp)
                 )
                 Column {
-                    Text(
+                    ThemedText(
                         text = "GreenTime",
-                        color = WelcomeDarkGreen,
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        lineHeight = 34.sp
+                        type = TextType.Title,
+                        color = WelcomeDarkGreen
                     )
-                    Text(
+                    ThemedText(
                         text = "Chaque clic compte 🌱",
-                        color = WelcomeGreen,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium
+                        type = TextType.Subtitle,
+                        color = WelcomeGreen
                     )
                 }
             }
@@ -115,21 +112,18 @@ fun WelcomeScreen(
             }
 
             Spacer(Modifier.height(18.dp))
-            Text(
+            ThemedText(
                 text = "Ensemble pour\nune planète plus verte",
+                type = TextType.Title,
                 color = WelcomeDarkGreen,
-                fontSize = 27.sp,
-                fontWeight = FontWeight.ExtraBold,
-                lineHeight = 31.sp,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
-            Text(
+            ThemedText(
                 text = "Suis ta consommation numérique,\nréduis ton empreinte carbone et découvre\ndes solutions plus durables.",
+                type = TextType.Body,
                 color = WelcomeText,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                lineHeight = 20.sp
+                textAlign = TextAlign.Center
             )
 
             Spacer(Modifier.height(18.dp))
@@ -141,21 +135,20 @@ fun WelcomeScreen(
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = WelcomeGreen)
             ) {
-                Text(
+                ThemedText(
                     text = "Se connecter   →",
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
+                    type = TextType.Subtitle,
+                    color = Color.White
                 )
             }
             TextButton(
                 onClick = onContinueClick,
                 modifier = Modifier.padding(top = 2.dp)
             ) {
-                Text(
+                ThemedText(
                     text = "Continuer sans compte",
-                    color = WelcomeGreen,
-                    fontWeight = FontWeight.SemiBold
+                    type = TextType.Body,
+                    color = WelcomeGreen
                 )
             }
             }

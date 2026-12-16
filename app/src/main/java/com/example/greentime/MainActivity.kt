@@ -18,7 +18,8 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.example.greentime.views.components.TextType
+import com.example.greentime.views.components.ThemedText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -211,7 +212,7 @@ fun GreenTimeApp() {
                                     contentDescription = destination.contentDescription
                                 )
                             },
-                            label = { Text(destination.label) },
+                            label = { ThemedText(destination.label, type = TextType.Caption) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,

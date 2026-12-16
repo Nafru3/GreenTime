@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.greentime.domain.model.SocialProfile
 import com.example.greentime.ui.theme.dark_green
+import com.example.greentime.ui.theme.gray
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
 import java.util.Locale
@@ -97,7 +99,7 @@ fun SocialView(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         state.errorMessage?.let {
-            ThemedText(it, type = TextType.Body, color = MaterialTheme.colorScheme.error)
+            ThemedText(it, type = TextType.Body, color = Color(0xFFBA1A1A))
         }
         state.infoMessage?.let {
             ThemedText(it, type = TextType.Body, color = dark_green)
@@ -111,12 +113,12 @@ fun SocialView(
                 FilterChip(
                     selected = selectedTab == RankingTab.Friends,
                     onClick = { selectedTab = RankingTab.Friends },
-                    label = { ThemedText("Mes contacts", type = TextType.Caption) }
+                    label = { ThemedText("Mes contacts", type = TextType.Body) }
                 )
                 FilterChip(
                     selected = selectedTab == RankingTab.Global,
                     onClick = { selectedTab = RankingTab.Global },
-                    label = { ThemedText("Classement global", type = TextType.Caption) }
+                    label = { ThemedText("Classement global", type = TextType.Body) }
                 )
             }
 
@@ -129,7 +131,7 @@ fun SocialView(
                         value = friendUsername,
                         onValueChange = { friendUsername = it },
                         modifier = Modifier.weight(1f),
-                        label = { ThemedText("Nom d'utilisateur", type = TextType.Caption) },
+                        label = { ThemedText("Nom d'utilisateur", type = TextType.Body) },
                         singleLine = true,
                         enabled = !state.isLoading
                     )
@@ -141,7 +143,7 @@ fun SocialView(
                         },
                         enabled = friendUsername.isNotBlank() && !state.isLoading
                     ) {
-                        ThemedText("Ajouter", type = TextType.Caption, color = Color.White)
+                        ThemedText("Ajouter", type = TextType.Body, color = Color.White)
                     }
                 }
             }
@@ -174,7 +176,7 @@ fun SocialView(
                 onClick = viewModel::signOut,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                ThemedText("Se déconnecter", type = TextType.Caption)
+                ThemedText("Se déconnecter", type = TextType.Body)
             }
         }
     }
@@ -224,7 +226,7 @@ fun SocialLoginView(
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         state.errorMessage?.let {
-            ThemedText(it, type = TextType.Body, color = MaterialTheme.colorScheme.error)
+            ThemedText(it, type = TextType.Body, color = Color(0xFFBA1A1A))
         }
         state.infoMessage?.let {
             ThemedText(it, type = TextType.Body, color = dark_green)
@@ -261,7 +263,13 @@ private fun AccountForm(
     onModeChange: () -> Unit,
     isLoading: Boolean
 ) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = dark_green.copy(alpha = 0.08f)
+        )
+    ) {
         Column(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -275,7 +283,7 @@ private fun AccountForm(
                     value = username,
                     onValueChange = onUsernameChange,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { ThemedText("Nom d'utilisateur", type = TextType.Caption) },
+                    label = { ThemedText("Nom d'utilisateur", type = TextType.Body) },
                     singleLine = true,
                     enabled = !isLoading
                 )
@@ -284,7 +292,7 @@ private fun AccountForm(
                 value = email,
                 onValueChange = onEmailChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { ThemedText("Courriel", type = TextType.Caption) },
+                label = { ThemedText("Courriel", type = TextType.Body) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 singleLine = true,
                 enabled = !isLoading
@@ -293,7 +301,7 @@ private fun AccountForm(
                 value = password,
                 onValueChange = onPasswordChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { ThemedText("Mot de passe", type = TextType.Caption) },
+                label = { ThemedText("Mot de passe", type = TextType.Body) },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
@@ -311,7 +319,7 @@ private fun AccountForm(
                 }
                 ThemedText(
                     if (isCreatingAccount) "Créer mon compte" else "Connexion",
-                    type = TextType.Caption,
+                    type = TextType.Body,
                     color = Color.White
                 )
             }
@@ -322,7 +330,7 @@ private fun AccountForm(
             ) {
                 ThemedText(
                     if (isCreatingAccount) "J'ai déjà un compte" else "Créer un compte",
-                    type = TextType.Caption
+                    type = TextType.Body
                 )
             }
         }
@@ -333,7 +341,10 @@ private fun AccountForm(
 private fun RankingRow(profile: SocialProfile, rank: Int, isCurrentUser: Boolean) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isCurrentUser) dark_green.copy(alpha = 0.08f) else Color.White
+        )
     ) {
         Row(
             modifier = Modifier
@@ -364,13 +375,14 @@ private fun RankingRow(profile: SocialProfile, rank: Int, isCurrentUser: Boolean
                 )
                 ThemedText(
                     "${formatNumber(profile.co2Kg * 1_000.0)} g CO₂e aujourd'hui",
-                    type = TextType.Caption
+                    type = TextType.Body,
+                    color = gray
                 )
             }
             ThemedText(
                 if (rank == 1) "1er" else "${rank}e",
                 type = TextType.Subtitle,
-                color = if (rank == 1) dark_green else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (rank == 1) dark_green else gray
             )
         }
     }

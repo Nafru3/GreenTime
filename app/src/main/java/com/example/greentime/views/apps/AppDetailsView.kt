@@ -28,8 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.greentime.views.components.AppIcon
+import com.example.greentime.views.components.TextType
+import com.example.greentime.views.components.ThemedText
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,14 +59,19 @@ fun AppDetailsScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(state.app?.label ?: "Détails de l'application") },
+                title = { ThemedText(state.app?.label ?: "Détails de l'application", type = TextType.Title) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background
+                )
             )
         }
     ) { contentPadding ->
@@ -72,24 +79,23 @@ fun AppDetailsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(contentPadding)
-                .padding(20.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             when {
                 state.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                state.errorMessage != null -> Text(
+                state.errorMessage != null -> ThemedText(
                     text = state.errorMessage.orEmpty(),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    type = TextType.Body,
+                    color = MaterialTheme.colorScheme.error
                 )
                 app != null -> {
                     AppSummaryCard(app, viewModel::loadIcon)
-                    Text(
-                        "Consommation aujourd'hui",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                    ThemedText(
+                        text = "Consommation aujourd'hui",
+                        type = TextType.Title
                     )
                     ImpactDetailCard(
                         icon = Icons.Filled.Bolt,
@@ -121,14 +127,15 @@ fun AppDetailsScreen(
                         title = "Absorption par un arbre",
                         value = String.format(Locale.FRANCE, "%.2f jours", app.treeDays)
                     )
-                    Text(
-                        "Ces valeurs sont des estimations basées sur le temps d'utilisation et les données réseau.",
-                        style = MaterialTheme.typography.bodySmall,
+                    ThemedText(
+                        text = "Ces valeurs sont des estimations basées sur le temps d'utilisation et les données réseau.",
+                        type = TextType.Caption,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(onClick = onAddLimit, modifier = Modifier.fillMaxWidth()) {
-                        Text("Ajouter une limite")
+                        ThemedText("Ajouter une limite", type = TextType.Body, color = MaterialTheme.colorScheme.onPrimary)
                     }
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
@@ -156,10 +163,10 @@ private fun AppSummaryCard(
             )
             Spacer(Modifier.width(14.dp))
             Column {
-                Text(app.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    String.format(Locale.FRANCE, "%.1f %% du CO₂ quotidien", app.share * 100),
-                    style = MaterialTheme.typography.bodyMedium,
+                ThemedText(app.label, type = TextType.Subtitle)
+                ThemedText(
+                    text = String.format(Locale.FRANCE, "%.1f %% du CO₂ quotidien", app.share * 100),
+                    type = TextType.Caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -184,8 +191,8 @@ private fun ImpactDetailCard(
         ) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(14.dp))
-            Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            ThemedText(title, modifier = Modifier.weight(1f), type = TextType.Body)
+            ThemedText(value, type = TextType.Subtitle)
         }
     }
 }

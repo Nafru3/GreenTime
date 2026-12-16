@@ -45,7 +45,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -53,6 +52,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -70,7 +70,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.greentime.data.local.AppLimitAccessibilityService
 import com.example.greentime.domain.model.LimitType
 import com.example.greentime.domain.model.LimitUnit
+import com.example.greentime.ui.theme.background
 import com.example.greentime.ui.theme.dark_green
+import com.example.greentime.ui.theme.green
+import com.example.greentime.ui.theme.gray
+import com.example.greentime.ui.theme.light_gray
 import com.example.greentime.views.components.AppIcon
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
@@ -90,6 +94,7 @@ fun LimitScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = background,
         topBar = {
             TopAppBar(
                 title = { ThemedText(text = "Contrôle des applications", type = TextType.Title) },
@@ -100,7 +105,11 @@ fun LimitScreen(
                             contentDescription = "Retour"
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = background,
+                    scrolledContainerColor = background
+                )
             )
         },
         bottomBar = {
@@ -134,7 +143,7 @@ fun LimitScreen(
                 ThemedText(
                     text = "Fixe des limites pour certaines applis\net réduis automatiquement ta consommation.",
                     type = TextType.Body,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = gray
                 )
             }
 
@@ -142,7 +151,7 @@ fun LimitScreen(
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                        colors = CardDefaults.cardColors(containerColor = light_gray)
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -190,7 +199,7 @@ fun LimitScreen(
                             ),
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface
+                            containerColor = Color.White
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
@@ -215,7 +224,7 @@ fun LimitScreen(
                                     ThemedText(
                                         text = limitSummary(limit),
                                         type = TextType.Caption,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = gray
                                     )
                                 }
                                 Switch(
@@ -228,7 +237,7 @@ fun LimitScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                        .background(light_gray)
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
@@ -318,7 +327,7 @@ fun LimitScreen(
                                             },
                                             modifier = Modifier.padding(12.dp),
                                             type = TextType.Body,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = gray
                                         )
                                     }
                                 }
@@ -328,7 +337,7 @@ fun LimitScreen(
                                             .fillMaxWidth()
                                             .clickable { viewModel.selectApp(app) },
                                         shape = RoundedCornerShape(10.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                        color = light_gray.copy(alpha = 0.6f)
                                     ) {
                                         Row(
                                             modifier = Modifier
@@ -354,7 +363,7 @@ fun LimitScreen(
                                                 ThemedText(
                                                     app.packageName,
                                                     type = TextType.Caption,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    color = gray
                                                 )
                                             }
                                         }
@@ -366,7 +375,7 @@ fun LimitScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                                    .background(light_gray.copy(alpha = 0.55f))
                                     .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -460,7 +469,7 @@ fun LimitScreen(
                                                 ThemedText(
                                                     "Maximum : 59",
                                                     type = TextType.Caption,
-                                                    color = MaterialTheme.colorScheme.error
+                                                    color = Color(0xFFBA1A1A)
                                                 )
                                             }
                                         },
@@ -475,7 +484,7 @@ fun LimitScreen(
                                 ThemedText(
                                     "Temps maximum d'utilisation par jour.",
                                     type = TextType.Caption,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = gray
                                 )
                             } else {
                                 OutlinedTextField(
@@ -488,14 +497,14 @@ fun LimitScreen(
                                         ThemedText(
                                             "Émissions maximales estimées par jour.",
                                             type = TextType.Caption,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = gray
                                         )
                                     },
                                     trailingIcon = {
                                         ThemedText(
                                             "g CO₂ / jour",
                                             type = TextType.Caption,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = gray
                                         )
                                     },
                                     keyboardOptions = KeyboardOptions(
@@ -539,14 +548,14 @@ fun LimitScreen(
                                     viewModel.deleteLimit(editingLimitId)
                                     viewModel.closeAddModal()
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFBA1A1A))
                             ) {
                                 ThemedText("Supprimer", type = TextType.Caption, color = Color.White)
                             }
                         }
                         Button(
                             onClick = { viewModel.closeAddModal() },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                            colors = ButtonDefaults.buttonColors(containerColor = green)
                         ) {
                             ThemedText("Annuler", type = TextType.Caption, color = Color.White)
                         }
@@ -601,13 +610,13 @@ private fun LimitChoiceCard(
         modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
         color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+            light_gray.copy(alpha = 0.65f)
         } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            light_gray.copy(alpha = 0.45f)
         },
         border = BorderStroke(
             width = 1.dp,
-            color = if (selected) dark_green else MaterialTheme.colorScheme.outlineVariant
+            color = if (selected) dark_green else light_gray
         )
     ) {
         Column(
@@ -622,7 +631,7 @@ private fun LimitChoiceCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (selected) dark_green else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (selected) dark_green else gray,
                     modifier = Modifier.size(20.dp)
                 )
                 RadioButton(selected = selected, onClick = onClick)
@@ -636,7 +645,7 @@ private fun LimitChoiceCard(
             ThemedText(
                 description,
                 type = TextType.Caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = gray,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )

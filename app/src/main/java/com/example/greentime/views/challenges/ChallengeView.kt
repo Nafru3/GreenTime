@@ -31,7 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.example.greentime.views.components.TextType
+import com.example.greentime.views.components.ThemedText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -94,14 +95,14 @@ fun ChallengeScreen(
             } else {
                 state.errorMessage?.let { message ->
                     item {
-                        Text(message, color = MaterialTheme.colorScheme.error)
+                        ThemedText(text = message, type = TextType.Body, color = MaterialTheme.colorScheme.error)
                     }
                 }
                 if (state.needsPermission) {
                     item {
-                        Text(
-                            "Autorise l'accès aux statistiques d'utilisation pour suivre ton défi.",
-                            style = MaterialTheme.typography.bodyMedium
+                        ThemedText(
+                            text = "Autorise l'accès aux statistiques d'utilisation pour suivre ton défi.",
+                            type = TextType.Body
                         )
                     }
                 } else {
@@ -126,10 +127,10 @@ private fun ChallengeHeader() {
         )
         Spacer(Modifier.width(10.dp))
         Column {
-            Text("Défi Streak", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(
-                "Consomme moins que la limite et garde ta série !",
-                style = MaterialTheme.typography.bodyMedium,
+            ThemedText("Défi Streak", type = TextType.Title)
+            ThemedText(
+                text = "Consomme moins que la limite et garde ta série !",
+                type = TextType.Body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -156,16 +157,15 @@ private fun StreakCard(state: ChallengeUiState) {
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        "${state.streakDays} ${if (state.streakDays == 1) "jour" else "jours"}",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
+                    ThemedText(
+                        text = "${state.streakDays} ${if (state.streakDays == 1) "jour" else "jours"}",
+                        type = TextType.Title
                     )
-                    Text("de streak", style = MaterialTheme.typography.bodyMedium)
+                    ThemedText("de streak", type = TextType.Body)
                 }
-                Text(
-                    "🏅 ${nextMilestone(state.streakDays)} jours",
-                    style = MaterialTheme.typography.labelMedium,
+                ThemedText(
+                    text = "🏅 ${nextMilestone(state.streakDays)} jours",
+                    type = TextType.Caption,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
@@ -190,17 +190,16 @@ private fun DailyGoalCard(state: ChallengeUiState) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Ta limite quotidienne", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            ThemedText("Ta limite quotidienne", type = TextType.Subtitle)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        "${formatKg(state.dailyLimitKg)} kg CO₂e",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
+                    ThemedText(
+                        text = "${formatKg(state.dailyLimitKg)} kg CO₂e",
+                        type = TextType.Title
                     )
-                    Text(
-                        "Tu es à ${formatKg(state.todayCo2Kg)} kg aujourd'hui",
-                        style = MaterialTheme.typography.bodyMedium,
+                    ThemedText(
+                        text = "Tu es à ${formatKg(state.todayCo2Kg)} kg aujourd'hui",
+                        type = TextType.Body,
                         color = statusColor
                     )
                 }
@@ -223,9 +222,9 @@ private fun DailyGoalCard(state: ChallengeUiState) {
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 drawStopIndicator = {}
             )
-            Text(
-                if (state.isUnderLimit) "Tu es sous ta limite pour le moment." else "Ta limite du jour est dépassée.",
-                style = MaterialTheme.typography.labelMedium,
+            ThemedText(
+                text = if (state.isUnderLimit) "Tu es sous ta limite pour le moment." else "Ta limite du jour est dépassée.",
+                type = TextType.Caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -241,14 +240,14 @@ private fun WeekCard(days: List<ChallengeDayUi>) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Cette semaine", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            ThemedText("Cette semaine", type = TextType.Subtitle)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 days.forEach { day ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(day.label, style = MaterialTheme.typography.labelSmall)
+                        ThemedText(day.label, type = TextType.Caption)
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
@@ -265,12 +264,11 @@ private fun WeekCard(days: List<ChallengeDayUi>) {
                             if (day.isCompleted) {
                                 Icon(Icons.Filled.Check, contentDescription = "Défi réussi", tint = Color.White)
                             } else {
-                                Text(
-                                    day.date,
-                                    style = MaterialTheme.typography.labelMedium,
+                                ThemedText(
+                                    text = day.date,
+                                    type = TextType.Caption,
                                     color = if (day.isToday) MaterialTheme.colorScheme.onPrimaryContainer
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal
+                                    else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -311,17 +309,17 @@ private fun RewardCard(streakDays: Int) {
                 modifier = Modifier.size(30.dp)
             )
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(
-                    if (allRewardsUnlocked) "Tous les paliers débloqués" else "Prochaine récompense",
-                    style = MaterialTheme.typography.labelMedium
+                ThemedText(
+                    text = if (allRewardsUnlocked) "Tous les paliers débloqués" else "Prochaine récompense",
+                    type = TextType.Caption
                 )
-                Text(
-                    if (allRewardsUnlocked) "100 jours" else "$milestone jours",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                ThemedText(
+                    text = if (allRewardsUnlocked) "100 jours" else "$milestone jours",
+                    type = TextType.Subtitle
                 )
-                Text(
-                    if (allRewardsUnlocked) "Série légendaire !" else "$rewardName · encore ${milestone - streakDays} jours"
+                ThemedText(
+                    text = if (allRewardsUnlocked) "Série légendaire !" else "$rewardName · encore ${milestone - streakDays} jours",
+                    type = TextType.Body
                 )
             }
             Icon(
