@@ -1,5 +1,6 @@
 package com.example.greentime.views.components
 
+import android.graphics.Color
 import androidx.annotation.RawRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,7 +24,8 @@ fun RiveAnimation(
     if (fileResult is Result.Success) {
         Rive(
             file = fileResult.value,
-            modifier = modifier
+            modifier = modifier,
+            backgroundColor = Color.TRANSPARENT
         )
     }
 }

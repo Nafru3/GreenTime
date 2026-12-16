@@ -41,7 +41,8 @@ class AppLimitDataSource @Inject constructor(
                                 LimitUnit.valueOf(
                                     item.optString("thresholdUnit", LimitUnit.HOURS.name)
                                 )
-                            }.getOrDefault(LimitUnit.HOURS)
+                            }.getOrDefault(LimitUnit.HOURS),
+                            isEnabled = item.optBoolean("isEnabled", true)
                         )
                     )
                 }
@@ -60,6 +61,7 @@ class AppLimitDataSource @Inject constructor(
                     .put("type", limit.type.name)
                     .put("thresholdValue", limit.thresholdValue)
                     .put("thresholdUnit", limit.thresholdUnit.name)
+                    .put("isEnabled", limit.isEnabled)
             )
         }
         preferences.edit().putString(KEY_LIMITS, array.toString()).apply()

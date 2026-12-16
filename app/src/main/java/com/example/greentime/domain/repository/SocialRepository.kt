@@ -4,6 +4,7 @@ import com.example.greentime.domain.model.SocialAccount
 import com.example.greentime.domain.model.SocialProfile
 
 interface SocialRepository {
+    fun isSignedIn(): Boolean
     suspend fun currentAccount(): SocialAccount?
     suspend fun createAccount(email: String, password: String, username: String): SocialAccount
     suspend fun signIn(email: String, password: String): SocialAccount
