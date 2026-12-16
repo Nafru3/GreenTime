@@ -11,7 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
 
 class UsageStatsDataSource @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) {
     @SuppressLint("ServiceCast")
     private val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager

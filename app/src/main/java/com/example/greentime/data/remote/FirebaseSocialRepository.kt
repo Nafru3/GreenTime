@@ -18,7 +18,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 class FirebaseSocialRepository @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) : SocialRepository {
 
     override fun isSignedIn(): Boolean = auth().currentUser != null

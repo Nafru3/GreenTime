@@ -1,6 +1,7 @@
 package com.example.greentime.views.stats
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,18 +22,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.greentime.views.components.ItemApplication
 import com.example.greentime.views.components.PeriodTabBar
 import com.example.greentime.views.components.TextType
@@ -57,25 +64,33 @@ private val MintGreen = Color(0xFFA8E0BA)
 @Composable
 fun StatsScreen(
     modifier: Modifier = Modifier,
+    onAppClick: (String) -> Unit = {},
     viewModel: StatsViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val selectedIndex by rememberUpdatedState(state.selectedIndex)
+    var hasLoadedOnce by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                val days = when (state.selectedIndex) {
+                val days = when (selectedIndex) {
                     0 -> 7
                     1 -> 30
                     2 -> 180
                     else -> 7
                 }
-                viewModel.loadStats(days)
+                if (hasLoadedOnce) viewModel.loadStats(days)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadStats(7)
+        hasLoadedOnce = true
     }
 
     val options = listOf("7 jours", "30 jours", "6 mois")
@@ -119,6 +134,15 @@ fun StatsScreen(
                     }
                 }
             } else {
+                state.errorMessage?.let { message ->
+                    item {
+                        ThemedText(
+                            text = message,
+                            type = TextType.Body,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
                 item {
                     Card(
                         shape = RoundedCornerShape(24.dp),
@@ -197,7 +221,11 @@ fun StatsScreen(
 
                 items(state.appStats) { appStat ->
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) {
+                                onAppClick(appStat.packageName)
+                            },
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
@@ -207,6 +235,7 @@ fun StatsScreen(
                             packageName = appStat.packageName,
                             valuePercent = appStat.percent,
                             valueCarbon = appStat.co2Kg,
+                            loadIcon = viewModel::loadIcon,
                             modifier = Modifier.padding(12.dp)
                         )
                     }
@@ -219,9 +248,10 @@ fun StatsScreen(
 @Composable
 fun StatScreen(
     modifier: Modifier = Modifier,
+    onAppClick: (String) -> Unit = {},
     viewModel: StatsViewModel = hiltViewModel()
 ) {
-    StatsScreen(modifier = modifier, viewModel = viewModel)
+    StatsScreen(modifier = modifier, onAppClick = onAppClick, viewModel = viewModel)
 }
 
 private fun formatMass(kg: Double): Pair<String, String> =

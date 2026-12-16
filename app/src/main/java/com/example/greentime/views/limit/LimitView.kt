@@ -54,7 +54,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -66,12 +66,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.greentime.data.local.AppLimitAccessibilityService
 import com.example.greentime.domain.model.LimitType
 import com.example.greentime.domain.model.LimitUnit
 import com.example.greentime.ui.theme.dark_green
-import com.example.greentime.ui.theme.light_gray
 import com.example.greentime.views.components.AppIcon
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
@@ -83,7 +82,7 @@ fun LimitScreen(
     onBackClick: () -> Unit = {},
     viewModel: LimitViewModel = hiltViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val isAccessibilityEnabled = remember { isAccessibilityServiceEnabled(context) }
     val notificationPermissionLauncher =
@@ -190,7 +189,9 @@ fun LimitScreen(
                                 onLongClick = { viewModel.openEditModal(limit) }
                             ),
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = light_gray),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(
@@ -227,7 +228,7 @@ fun LimitScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(Color(0xFFE8F4EB))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {

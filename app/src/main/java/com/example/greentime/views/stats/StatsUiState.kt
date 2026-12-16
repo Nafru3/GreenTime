@@ -13,5 +13,6 @@ data class StatsUiState(
     val dailyCo2List: List<Float> = emptyList(),
     val chartLabels: List<String> = emptyList(),
     val appStats: List<AppStatItem> = emptyList(),
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+    val errorMessage: String? = null
 )

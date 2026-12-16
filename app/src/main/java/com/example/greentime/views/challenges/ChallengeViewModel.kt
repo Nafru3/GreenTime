@@ -4,12 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.greentime.data.local.ChallengeProgressStore
 import com.example.greentime.domain.model.ImpactCalculator
-import com.example.greentime.domain.model.ImpactFactors
 import com.example.greentime.domain.model.TimeRange
 import com.example.greentime.domain.repository.AppRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -27,51 +27,54 @@ class ChallengeViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(ChallengeUiState())
     val state = _state.asStateFlow()
+    private var loadJob: Job? = null
 
-    private val factors = ImpactFactors()
+    fun load() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                if (!repository.hasUsagePermission()) {
+                    _state.update {
+                        it.copy(isLoading = false, needsPermission = true)
+                    }
+                    return@launch
+                }
 
-    fun load() = viewModelScope.launch {
-        _state.update { it.copy(isLoading = true, errorMessage = null) }
-        if (!repository.hasUsagePermission()) {
-            _state.update { it.copy(isLoading = false, needsPermission = true) }
-            return@launch
-        }
+                val today = Calendar.getInstance()
+                val todayKey = formatDayKey(today)
+                val todayCo2Kg = repository.getAppsWithUsage(TimeRange.today()).sumOf { item ->
+                    calculator.calculate(
+                        foregroundTimeMs = item.usage.foregroundTimeMs,
+                        totalBytes = item.usage.totalBytes,
+                        category = item.app.category
+                    ).co2Kg
+                }
+                val isUnderLimit = todayCo2Kg <= DAILY_LIMIT_KG
 
-        try {
-            val today = Calendar.getInstance()
-            val todayKey = formatDayKey(today)
-            val todayCo2Kg = repository.getAppsWithUsage(TimeRange.today()).sumOf { item ->
-                calculator.calculate(
-                    foregroundTimeMs = item.usage.foregroundTimeMs,
-                    totalBytes = item.usage.totalBytes,
-                    category = item.app.category,
-                    f = factors
-                ).co2Kg
-            }
-            val isUnderLimit = todayCo2Kg <= DAILY_LIMIT_KG
+                progressStore.setDayCompleted(todayKey, isUnderLimit)
+                val completedDays = progressStore.completedDays()
+                val weekDays = createWeekDays(today, completedDays)
 
-            progressStore.setDayCompleted(todayKey, isUnderLimit)
-            val completedDays = progressStore.completedDays()
-            val weekDays = createWeekDays(today, completedDays)
-
-            _state.update {
-                it.copy(
-                    todayCo2Kg = todayCo2Kg,
-                    dailyLimitKg = DAILY_LIMIT_KG,
-                    streakDays = if (isUnderLimit) calculateStreak(today, completedDays) else 0,
-                    weekDays = weekDays,
-                    isLoading = false,
-                    needsPermission = false
-                )
-            }
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (exception: Exception) {
-            _state.update {
-                it.copy(
-                    isLoading = false,
-                    errorMessage = "Impossible de charger ton défi. Réessaie dans un instant."
-                )
+                _state.update {
+                    it.copy(
+                        todayCo2Kg = todayCo2Kg,
+                        dailyLimitKg = DAILY_LIMIT_KG,
+                        streakDays = if (isUnderLimit) calculateStreak(today, completedDays) else 0,
+                        weekDays = weekDays,
+                        isLoading = false,
+                        needsPermission = false
+                    )
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Impossible de charger ton défi. Réessaie dans un instant."
+                    )
+                }
             }
         }
     }
