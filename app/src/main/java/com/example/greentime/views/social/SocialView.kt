@@ -26,7 +26,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -52,6 +51,8 @@ import com.example.greentime.ui.theme.dark_green
 import com.example.greentime.ui.theme.gray
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
+import com.example.greentime.R
+import com.example.greentime.views.components.RiveAnimation
 import java.util.Locale
 
 private enum class RankingTab { Friends, Global }
@@ -172,6 +173,19 @@ fun SocialView(
                 }
             }
 
+            Spacer(Modifier.height(16.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                RiveAnimation(
+                    resId = R.raw.sunglass,
+                    modifier = Modifier.size(110.dp)
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = viewModel::signOut,
                 modifier = Modifier.fillMaxWidth()
@@ -201,52 +215,70 @@ fun SocialLoginView(
         }
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Retour"
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(bottom = 150.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Retour"
+                    )
+                }
+                ThemedText(
+                    if (isCreatingAccount) "Créer un compte" else "Connexion",
+                    type = TextType.Title
                 )
             }
-            ThemedText(
-                if (isCreatingAccount) "Créer un compte" else "Connexion",
-                type = TextType.Title
+
+            if (state.isLoading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            state.errorMessage?.let {
+                ThemedText(it, type = TextType.Body, color = Color(0xFFBA1A1A))
+            }
+            state.infoMessage?.let {
+                ThemedText(it, type = TextType.Body, color = dark_green)
+            }
+
+            AccountForm(
+                isCreatingAccount = isCreatingAccount,
+                username = username,
+                onUsernameChange = { username = it },
+                email = email,
+                onEmailChange = { email = it },
+                password = password,
+                onPasswordChange = { password = it },
+                onSubmit = {
+                    if (isCreatingAccount) viewModel.createAccount(email, password, username)
+                    else viewModel.signIn(email, password)
+                },
+                onModeChange = { isCreatingAccount = !isCreatingAccount },
+                isLoading = state.isLoading
             )
         }
 
-        if (state.isLoading) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter),
+            contentAlignment = Alignment.Center
+        ) {
+            RiveAnimation(
+                resId = R.raw.fakebottom,
+                modifier = Modifier.size(130.dp)
+            )
         }
-        state.errorMessage?.let {
-            ThemedText(it, type = TextType.Body, color = Color(0xFFBA1A1A))
-        }
-        state.infoMessage?.let {
-            ThemedText(it, type = TextType.Body, color = dark_green)
-        }
-
-        AccountForm(
-            isCreatingAccount = isCreatingAccount,
-            username = username,
-            onUsernameChange = { username = it },
-            email = email,
-            onEmailChange = { email = it },
-            password = password,
-            onPasswordChange = { password = it },
-            onSubmit = {
-                if (isCreatingAccount) viewModel.createAccount(email, password, username)
-                else viewModel.signIn(email, password)
-            },
-            onModeChange = { isCreatingAccount = !isCreatingAccount },
-            isLoading = state.isLoading
-        )
     }
 }
 

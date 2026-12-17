@@ -33,6 +33,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
+import com.example.greentime.R
+import com.example.greentime.views.components.RiveAnimation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -54,7 +56,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 
-private val FlameOrange = Color(0xFFFF8A32)
+private val StrongOrange = Color(0xFFFF8A32)
+private val SoftCream = Color(0xFFFFF5DE)
+private val TextDarkBrown = Color(0xFF4A2800)
+private val FlameOrange = StrongOrange
 @Composable
 fun ChallengeScreen(
     onContinue: () -> Unit,
@@ -143,37 +148,46 @@ private fun StreakCard(state: ChallengeUiState) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            containerColor = SoftCream,
+            contentColor = TextDarkBrown
         )
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.LocalFireDepartment,
-                    contentDescription = null,
-                    tint = FlameOrange,
-                    modifier = Modifier.size(54.dp)
-                )
-                Spacer(Modifier.width(12.dp))
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Column(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        ThemedText(
+                            text = "${state.streakDays} ${if (state.streakDays == 1) "jour" else "jours"}",
+                            type = TextType.Title,
+                            color = StrongOrange
+                        )
+                        ThemedText("de streak", type = TextType.Body, color = TextDarkBrown)
+                    }
+                    Spacer(Modifier.height(2.dp))
                     ThemedText(
-                        text = "${state.streakDays} ${if (state.streakDays == 1) "jour" else "jours"}",
-                        type = TextType.Title
+                        text = "🏅 ${nextMilestone(state.streakDays)} jours",
+                        type = TextType.Caption,
+                        color = TextDarkBrown.copy(alpha = 0.8f)
                     )
-                    ThemedText("de streak", type = TextType.Body)
                 }
-                ThemedText(
-                    text = "🏅 ${nextMilestone(state.streakDays)} jours",
-                    type = TextType.Caption,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                Spacer(Modifier.width(8.dp))
+                RiveAnimation(
+                    resId = R.raw.firev2,
+                    modifier = Modifier.size(100.dp)
                 )
             }
             LinearProgressIndicator(
                 progress = { milestoneProgress(state.streakDays) },
-                modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                color = StrongOrange,
+                trackColor = StrongOrange.copy(alpha = 0.2f),
                 drawStopIndicator = {}
             )
         }
@@ -294,8 +308,8 @@ private fun RewardCard(streakDays: Int) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            containerColor = SoftCream,
+            contentColor = TextDarkBrown
         )
     ) {
         Row(
@@ -305,27 +319,30 @@ private fun RewardCard(streakDays: Int) {
             Icon(
                 Icons.Filled.Eco,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = StrongOrange,
                 modifier = Modifier.size(30.dp)
             )
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 ThemedText(
                     text = if (allRewardsUnlocked) "Tous les paliers débloqués" else "Prochaine récompense",
-                    type = TextType.Caption
+                    type = TextType.Caption,
+                    color = TextDarkBrown.copy(alpha = 0.8f)
                 )
                 ThemedText(
                     text = if (allRewardsUnlocked) "100 jours" else "$milestone jours",
-                    type = TextType.Subtitle
+                    type = TextType.Subtitle,
+                    color = StrongOrange
                 )
                 ThemedText(
                     text = if (allRewardsUnlocked) "Série légendaire !" else "$rewardName · encore ${milestone - streakDays} jours",
-                    type = TextType.Body
+                    type = TextType.Body,
+                    color = TextDarkBrown
                 )
             }
             Icon(
                 Icons.Filled.Park,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = StrongOrange,
                 modifier = Modifier.size(42.dp)
             )
         }

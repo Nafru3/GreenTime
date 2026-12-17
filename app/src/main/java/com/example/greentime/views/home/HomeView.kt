@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.greentime.R
+import com.example.greentime.views.components.RiveAnimation
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -174,6 +176,13 @@ private fun Greeting(name: String?, onNavigateToLimit: () -> Unit) {
 
 @Composable
 private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
+    val animationRes = when {
+        changePercent == null -> R.raw.veryhappy
+        changePercent < 0 -> R.raw.veryhappy
+        changePercent > 0 -> R.raw.sad
+        else -> R.raw.veryhappy
+    }
+
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
@@ -195,13 +204,11 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Eco, null,
-                        tint = Color.White.copy(alpha = 0.35f),
-                        modifier = Modifier.size(72.dp)
-                    )
-                    Spacer(Modifier.width(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Column(Modifier.weight(1f)) {
                         ThemedText(
                             text = formatMass(co2Kg).first,
@@ -215,6 +222,7 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                         )
                     }
                     if (changePercent != null) {
+                        Spacer(Modifier.width(12.dp))
                         Column(horizontalAlignment = Alignment.End) {
                             ThemedText(
                                 text = "${if (changePercent > 0) "+" else ""}$changePercent %",
@@ -233,6 +241,11 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                             )
                         }
                     }
+                    Spacer(Modifier.width(12.dp))
+                    RiveAnimation(
+                        resId = animationRes,
+                        modifier = Modifier.size(72.dp)
+                    )
                 }
             }
         }

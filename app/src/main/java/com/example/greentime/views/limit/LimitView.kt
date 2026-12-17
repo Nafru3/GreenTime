@@ -67,15 +67,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.example.greentime.ui.theme.BackgroundLight
+import com.example.greentime.ui.theme.DarkBackground
+import com.example.greentime.ui.theme.DarkSurface
+import com.example.greentime.ui.theme.DarkSurfaceVariant
+import com.example.greentime.ui.theme.SurfaceVariantLight
+import com.example.greentime.ui.theme.TextSecondary
 import com.example.greentime.data.local.AppLimitAccessibilityService
 import com.example.greentime.domain.model.LimitType
 import com.example.greentime.domain.model.LimitUnit
-import com.example.greentime.ui.theme.background
 import com.example.greentime.ui.theme.dark_green
 import com.example.greentime.ui.theme.green
 import com.example.greentime.ui.theme.gray
 import com.example.greentime.ui.theme.light_gray
 import com.example.greentime.views.components.AppIcon
+import com.example.greentime.R
+import com.example.greentime.views.components.RiveAnimation
 import com.example.greentime.views.components.TextType
 import com.example.greentime.views.components.ThemedText
 
@@ -92,9 +100,15 @@ fun LimitScreen(
     val notificationPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    val isDark = isSystemInDarkTheme()
+    val bgColor = if (isDark) DarkBackground else BackgroundLight
+    val surfaceColor = if (isDark) DarkSurface else Color.White
+    val surfaceVariantColor = if (isDark) DarkSurfaceVariant else SurfaceVariantLight
+    val textVariantColor = if (isDark) Color(0xFFA3B8AC) else TextSecondary
+
     Scaffold(
         modifier = modifier,
-        containerColor = background,
+        containerColor = bgColor,
         topBar = {
             TopAppBar(
                 title = { ThemedText(text = "Contrôle des applications", type = TextType.Title) },
@@ -107,8 +121,8 @@ fun LimitScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = background,
-                    scrolledContainerColor = background
+                    containerColor = bgColor,
+                    scrolledContainerColor = bgColor
                 )
             )
         },
@@ -140,18 +154,29 @@ fun LimitScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                ThemedText(
-                    text = "Fixe des limites pour certaines applis\net réduis automatiquement ta consommation.",
-                    type = TextType.Body,
-                    color = gray
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    RiveAnimation(
+                        resId = R.raw.bell,
+                        modifier = Modifier.size(84.dp)
+                    )
+                    ThemedText(
+                        text = "Fixe des limites pour certaines applis\net réduis automatiquement ta consommation.",
+                        type = TextType.Body,
+                        color = textVariantColor,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
 
             if (!isAccessibilityEnabled) {
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = light_gray)
+                        colors = CardDefaults.cardColors(containerColor = surfaceVariantColor)
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -199,7 +224,7 @@ fun LimitScreen(
                             ),
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = Color.White
+                            containerColor = surfaceColor
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
@@ -224,7 +249,7 @@ fun LimitScreen(
                                     ThemedText(
                                         text = limitSummary(limit),
                                         type = TextType.Caption,
-                                        color = gray
+                                        color = textVariantColor
                                     )
                                 }
                                 Switch(
@@ -237,7 +262,7 @@ fun LimitScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(light_gray)
+                                        .background(surfaceVariantColor)
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {

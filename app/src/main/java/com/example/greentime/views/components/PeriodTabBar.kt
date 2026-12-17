@@ -2,6 +2,7 @@ package com.example.greentime.views.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,7 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.greentime.ui.theme.AccentMint
+import com.example.greentime.ui.theme.BackgroundLight
+import com.example.greentime.ui.theme.DarkBackground
+import com.example.greentime.ui.theme.DarkSurfaceVariant
 import com.example.greentime.ui.theme.background
 import com.example.greentime.ui.theme.black
 import com.example.greentime.ui.theme.dark_green
@@ -29,13 +33,19 @@ fun PeriodTabBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDark = isSystemInDarkTheme()
+    val barBg = if (isDark) DarkBackground else BackgroundLight
+    val unselectedBg = if (isDark) DarkSurfaceVariant else light_gray
+    val selectedBg = if (isDark) AccentMint else dark_green
+    val unselectedTextColor = if (isDark) Color(0xFFF0F4F1) else black
+    val selectedTextColor = if (isDark) DarkBackground else Color.White
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(34.dp)
             .clip(RoundedCornerShape(28.dp))
-            .background(background),
+            .background(barBg),
         verticalAlignment = Alignment.CenterVertically
     ) {
         options.forEachIndexed { index, label ->
@@ -53,9 +63,9 @@ fun PeriodTabBar(
                     )
                     .background(
                         if (index == selectedIndex)
-                            dark_green
+                            selectedBg
                         else
-                            light_gray
+                            unselectedBg
                     )
                     .clickable { onSelect(index) },
                 contentAlignment = Alignment.Center
@@ -64,13 +74,13 @@ fun PeriodTabBar(
                     ThemedText(
                         text = label,
                         type = TextType.Body,
-                        color = background
+                        color = selectedTextColor
                     )
                 else
                     ThemedText(
                         text = label,
                         type = TextType.Body,
-                        color = black
+                        color = unselectedTextColor
                     )
             }
         }
