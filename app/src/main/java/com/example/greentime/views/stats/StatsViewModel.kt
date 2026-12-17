@@ -34,10 +34,12 @@ class StatsViewModel @Inject constructor(
     val state = _state.asStateFlow()
     private var loadJob: Job? = null
 
-    fun loadStats(days: Int = 7) {
+    fun loadStats(days: Int = 7, showLoading: Boolean = true) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, errorMessage = null) }
+            _state.update {
+                it.copy(isLoading = showLoading || it.isLoading, errorMessage = null)
+            }
             try {
                 if (!repository.hasUsagePermission()) {
                     _state.update {

@@ -209,7 +209,7 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                         ThemedText(
                             text = formatMass(co2Kg).first,
                             type = TextType.Title,
@@ -244,7 +244,9 @@ private fun ImpactHeroCard(co2Kg: Double, changePercent: Int?) {
                     Spacer(Modifier.width(12.dp))
                     RiveAnimation(
                         resId = animationRes,
-                        modifier = Modifier.size(72.dp)
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp)
+                            .size(100.dp)
                     )
                 }
             }
@@ -428,7 +430,6 @@ private fun PermissionCard(onGrant: () -> Unit) {
     }
 }
 
-/** Retourne (valeur, unité) : en grammes sous 1 kg, sinon en kg. */
+/** Retourne (valeur, unité) : toujours en grammes. */
 private fun formatMass(kg: Double): Pair<String, String> =
-    if (kg >= 1.0) String.format(Locale.getDefault(), "%.1f", kg) to "kg"
-    else String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"
+    String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"

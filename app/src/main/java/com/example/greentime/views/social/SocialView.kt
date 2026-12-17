@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -74,123 +73,130 @@ fun SocialView(
         }
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        if (state.account == null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Retour"
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(bottom = 150.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (state.account == null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Retour"
+                        )
+                    }
+                    ThemedText("Connexion", type = TextType.Title)
+                }
+            } else {
+                ThemedText("Amis & classement", type = TextType.Title)
+            }
+
+            if (state.isLoading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            state.errorMessage?.let {
+                ThemedText(it, type = TextType.Body, color = Color(0xFFBA1A1A))
+            }
+            state.infoMessage?.let {
+                ThemedText(it, type = TextType.Body, color = dark_green)
+            }
+
+            val account = state.account
+            if (account == null) {
+                ThemedText("Connecte-toi pour accéder à l'espace social.", type = TextType.Body)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = selectedTab == RankingTab.Friends,
+                        onClick = { selectedTab = RankingTab.Friends },
+                        label = { ThemedText("Mes contacts", type = TextType.Body) }
+                    )
+                    FilterChip(
+                        selected = selectedTab == RankingTab.Global,
+                        onClick = { selectedTab = RankingTab.Global },
+                        label = { ThemedText("Classement global", type = TextType.Body) }
                     )
                 }
-                ThemedText("Connexion", type = TextType.Title)
-            }
-        } else {
-            ThemedText("Amis & classement", type = TextType.Title)
-        }
 
-        if (state.isLoading) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        }
-        state.errorMessage?.let {
-            ThemedText(it, type = TextType.Body, color = Color(0xFFBA1A1A))
-        }
-        state.infoMessage?.let {
-            ThemedText(it, type = TextType.Body, color = dark_green)
-        }
-
-        val account = state.account
-        if (account == null) {
-            ThemedText("Connecte-toi pour accéder à l'espace social.", type = TextType.Body)
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = selectedTab == RankingTab.Friends,
-                    onClick = { selectedTab = RankingTab.Friends },
-                    label = { ThemedText("Mes contacts", type = TextType.Body) }
-                )
-                FilterChip(
-                    selected = selectedTab == RankingTab.Global,
-                    onClick = { selectedTab = RankingTab.Global },
-                    label = { ThemedText("Classement global", type = TextType.Body) }
-                )
-            }
-
-            if (selectedTab == RankingTab.Friends) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedTextField(
-                        value = friendUsername,
-                        onValueChange = { friendUsername = it },
-                        modifier = Modifier.weight(1f),
-                        label = { ThemedText("Nom d'utilisateur", type = TextType.Body) },
-                        singleLine = true,
-                        enabled = !state.isLoading
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        onClick = {
-                            viewModel.addFriend(friendUsername)
-                            friendUsername = ""
-                        },
-                        enabled = friendUsername.isNotBlank() && !state.isLoading
+                if (selectedTab == RankingTab.Friends) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ThemedText("Ajouter", type = TextType.Body, color = Color.White)
+                        OutlinedTextField(
+                            value = friendUsername,
+                            onValueChange = { friendUsername = it },
+                            modifier = Modifier.weight(1f),
+                            label = { ThemedText("Nom d'utilisateur", type = TextType.Body) },
+                            singleLine = true,
+                            enabled = !state.isLoading
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                viewModel.addFriend(friendUsername)
+                                friendUsername = ""
+                            },
+                            enabled = friendUsername.isNotBlank() && !state.isLoading
+                        ) {
+                            ThemedText("Ajouter", type = TextType.Body, color = Color.White)
+                        }
                     }
                 }
-            }
 
-            val ranking = if (selectedTab == RankingTab.Friends) {
-                state.friendsRanking
-            } else {
-                state.globalRanking
-            }
-            if (ranking.isEmpty() && !state.isLoading) {
-                ThemedText(
-                    if (selectedTab == RankingTab.Friends) {
-                        "Aucun contact à afficher aujourd'hui. Ajoutez un ami par son nom d'utilisateur."
-                    } else {
-                        "Aucun impact partagé aujourd'hui. Revenez plus tard pour voir le classement."
-                    },
-                    type = TextType.Body
-                )
-            } else {
-                ranking.forEachIndexed { index, profile ->
-                    RankingRow(
-                        profile = profile,
-                        rank = index + 1,
-                        isCurrentUser = profile.uid == account.uid
+                val ranking = if (selectedTab == RankingTab.Friends) {
+                    state.friendsRanking
+                } else {
+                    state.globalRanking
+                }
+                if (ranking.isEmpty() && !state.isLoading) {
+                    ThemedText(
+                        if (selectedTab == RankingTab.Friends) {
+                            "Aucun contact à afficher aujourd'hui. Ajoutez un ami par son nom d'utilisateur."
+                        } else {
+                            "Aucun impact partagé aujourd'hui. Revenez plus tard pour voir le classement."
+                        },
+                        type = TextType.Body
                     )
+                } else {
+                    ranking.forEachIndexed { index, profile ->
+                        RankingRow(
+                            profile = profile,
+                            rank = index + 1,
+                            isCurrentUser = profile.uid == account.uid
+                        )
+                    }
+                }
+
+                OutlinedButton(
+                    onClick = viewModel::signOut,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    ThemedText("Se déconnecter", type = TextType.Body)
                 }
             }
+        }
 
-            Spacer(Modifier.height(16.dp))
+        if (state.account != null) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(120.dp),
+                    .align(Alignment.BottomCenter),
                 contentAlignment = Alignment.Center
             ) {
                 RiveAnimation(
                     resId = R.raw.sunglass,
                     modifier = Modifier.size(110.dp)
                 )
-            }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = viewModel::signOut,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                ThemedText("Se déconnecter", type = TextType.Body)
             }
         }
     }

@@ -92,5 +92,4 @@ fun ItemApplication(
 }
 
 private fun formatMass(kg: Double): Pair<String, String> =
-    if (kg >= 1.0) String.format(Locale.getDefault(), "%.1f", kg) to "kg"
-    else String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"
+    String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"

@@ -1,6 +1,7 @@
 package com.example.greentime.views.challenges
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 
 private val StrongOrange = Color(0xFFFF8A32)
+// Cartes "beige" en mode clair ; elles passent sur les surfaces sombres du thème en mode sombre
 private val SoftCream = Color(0xFFFFF5DE)
 private val TextDarkBrown = Color(0xFF4A2800)
 private val FlameOrange = StrongOrange
@@ -94,7 +96,7 @@ fun ChallengeScreen(
             if (state.isLoading && state.weekDays.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        CircularProgressIndicator(color = FlameOrange)
                     }
                 }
             } else {
@@ -127,7 +129,7 @@ private fun ChallengeHeader() {
         Icon(
             imageVector = Icons.Filled.LocalFireDepartment,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = FlameOrange,
             modifier = Modifier.size(30.dp)
         )
         Spacer(Modifier.width(10.dp))
@@ -144,12 +146,20 @@ private fun ChallengeHeader() {
 
 @Composable
 private fun StreakCard(state: ChallengeUiState) {
+    val isDark = isSystemInDarkTheme()
+    val cardBackground = if (isDark) MaterialTheme.colorScheme.surface else SoftCream
+    val cardContent = if (isDark) MaterialTheme.colorScheme.onSurface else TextDarkBrown
+    val secondaryContent = if (isDark) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        TextDarkBrown.copy(alpha = 0.8f)
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SoftCream,
-            contentColor = TextDarkBrown
+            containerColor = cardBackground,
+            contentColor = cardContent
         )
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -168,13 +178,13 @@ private fun StreakCard(state: ChallengeUiState) {
                             type = TextType.Title,
                             color = StrongOrange
                         )
-                        ThemedText("de streak", type = TextType.Body, color = TextDarkBrown)
+                        ThemedText("de streak", type = TextType.Body, color = cardContent)
                     }
                     Spacer(Modifier.height(2.dp))
                     ThemedText(
                         text = "🏅 ${nextMilestone(state.streakDays)} jours",
                         type = TextType.Caption,
-                        color = TextDarkBrown.copy(alpha = 0.8f)
+                        color = secondaryContent
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -187,7 +197,7 @@ private fun StreakCard(state: ChallengeUiState) {
                 progress = { milestoneProgress(state.streakDays) },
                 modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                 color = StrongOrange,
-                trackColor = StrongOrange.copy(alpha = 0.2f),
+                trackColor = StrongOrange.copy(alpha = if (isDark) 0.3f else 0.2f),
                 drawStopIndicator = {}
             )
         }
@@ -196,11 +206,20 @@ private fun StreakCard(state: ChallengeUiState) {
 
 @Composable
 private fun DailyGoalCard(state: ChallengeUiState) {
-    val statusColor = if (state.isUnderLimit) MaterialTheme.colorScheme.primary else FlameOrange
+    val isDark = isSystemInDarkTheme()
+    val statusColor = FlameOrange
+    val trackColor = if (isDark) {
+        MaterialTheme.colorScheme.outlineVariant
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -208,11 +227,11 @@ private fun DailyGoalCard(state: ChallengeUiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     ThemedText(
-                        text = "${formatKg(state.dailyLimitKg)} kg CO₂e",
+                        text = "${formatGrams(state.dailyLimitKg)} g CO₂e",
                         type = TextType.Title
                     )
                     ThemedText(
-                        text = "Tu es à ${formatKg(state.todayCo2Kg)} kg aujourd'hui",
+                        text = "Tu es à ${formatGrams(state.todayCo2Kg)} g aujourd'hui",
                         type = TextType.Body,
                         color = statusColor
                     )
@@ -233,7 +252,7 @@ private fun DailyGoalCard(state: ChallengeUiState) {
                 progress = { state.dailyProgress },
                 modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
                 color = statusColor,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                trackColor = trackColor,
                 drawStopIndicator = {}
             )
             ThemedText(
@@ -247,10 +266,19 @@ private fun DailyGoalCard(state: ChallengeUiState) {
 
 @Composable
 private fun WeekCard(days: List<ChallengeDayUi>) {
+    val isDark = isSystemInDarkTheme()
+    val inactiveDayColor = if (isDark) {
+        MaterialTheme.colorScheme.outlineVariant
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -267,9 +295,9 @@ private fun WeekCard(days: List<ChallengeDayUi>) {
                                 .size(34.dp)
                                 .background(
                                     when {
-                                        day.isCompleted -> MaterialTheme.colorScheme.primary
-                                        day.isToday -> MaterialTheme.colorScheme.primaryContainer
-                                        else -> MaterialTheme.colorScheme.surfaceVariant
+                                        day.isCompleted -> FlameOrange
+                                        day.isToday -> FlameOrange.copy(alpha = if (isDark) 0.3f else 0.2f)
+                                        else -> inactiveDayColor
                                     },
                                     CircleShape
                                 ),
@@ -281,7 +309,7 @@ private fun WeekCard(days: List<ChallengeDayUi>) {
                                 ThemedText(
                                     text = day.date,
                                     type = TextType.Caption,
-                                    color = if (day.isToday) MaterialTheme.colorScheme.onPrimaryContainer
+                                    color = if (day.isToday) FlameOrange
                                     else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -295,6 +323,14 @@ private fun WeekCard(days: List<ChallengeDayUi>) {
 
 @Composable
 private fun RewardCard(streakDays: Int) {
+    val isDark = isSystemInDarkTheme()
+    val cardBackground = if (isDark) MaterialTheme.colorScheme.surface else SoftCream
+    val cardContent = if (isDark) MaterialTheme.colorScheme.onSurface else TextDarkBrown
+    val secondaryContent = if (isDark) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        TextDarkBrown.copy(alpha = 0.8f)
+    }
     val allRewardsUnlocked = streakDays >= 100
     val milestone = nextMilestone(streakDays)
     val rewardName = when (milestone) {
@@ -308,8 +344,8 @@ private fun RewardCard(streakDays: Int) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = SoftCream,
-            contentColor = TextDarkBrown
+            containerColor = cardBackground,
+            contentColor = cardContent
         )
     ) {
         Row(
@@ -326,7 +362,7 @@ private fun RewardCard(streakDays: Int) {
                 ThemedText(
                     text = if (allRewardsUnlocked) "Tous les paliers débloqués" else "Prochaine récompense",
                     type = TextType.Caption,
-                    color = TextDarkBrown.copy(alpha = 0.8f)
+                    color = secondaryContent
                 )
                 ThemedText(
                     text = if (allRewardsUnlocked) "100 jours" else "$milestone jours",
@@ -336,7 +372,7 @@ private fun RewardCard(streakDays: Int) {
                 ThemedText(
                     text = if (allRewardsUnlocked) "Série légendaire !" else "$rewardName · encore ${milestone - streakDays} jours",
                     type = TextType.Body,
-                    color = TextDarkBrown
+                    color = cardContent
                 )
             }
             Icon(
@@ -360,4 +396,5 @@ private fun milestoneProgress(streakDays: Int): Float {
     else ((streakDays - previousMilestone).toFloat() / (next - previousMilestone)).coerceIn(0f, 1f)
 }
 
-private fun formatKg(value: Double): String = String.format(Locale.FRANCE, "%.1f", value)
+private fun formatGrams(valueKg: Double): String =
+    String.format(Locale.FRANCE, "%.0f", valueKg * 1000)

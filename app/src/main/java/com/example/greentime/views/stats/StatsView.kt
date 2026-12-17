@@ -23,11 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -69,7 +65,6 @@ fun StatsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val selectedIndex by rememberUpdatedState(state.selectedIndex)
-    var hasLoadedOnce by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -81,16 +76,11 @@ fun StatsScreen(
                     2 -> 180
                     else -> 7
                 }
-                if (hasLoadedOnce) viewModel.loadStats(days)
+                viewModel.loadStats(days, showLoading = false)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.loadStats(7)
-        hasLoadedOnce = true
     }
 
     val options = listOf("7 jours", "30 jours", "6 mois")
@@ -255,5 +245,4 @@ fun StatScreen(
 }
 
 private fun formatMass(kg: Double): Pair<String, String> =
-    if (kg >= 1.0) String.format(Locale.getDefault(), "%.1f", kg) to "kg"
-    else String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"
+    String.format(Locale.getDefault(), "%.0f", kg * 1000) to "g"

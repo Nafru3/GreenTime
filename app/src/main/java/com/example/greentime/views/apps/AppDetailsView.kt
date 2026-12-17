@@ -202,8 +202,7 @@ private fun formatEnergy(kwh: Double): String =
     else String.format(Locale.FRANCE, "%.2f Wh", kwh * 1000)
 
 private fun formatMass(kg: Double): String =
-    if (kg >= 1.0) String.format(Locale.FRANCE, "%.2f kg CO₂e", kg)
-    else String.format(Locale.FRANCE, "%.2f g CO₂e", kg * 1000)
+    String.format(Locale.FRANCE, "%.2f g CO₂e", kg * 1000)
 
 private fun formatDuration(milliseconds: Long): String {
     val totalMinutes = milliseconds / 60_000
