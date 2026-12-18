@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "535764112639",
+    "project_id": "greentime-cd37c",
+    "storage_bucket": "greentime-cd37c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:535764112639:android:61fe054329b4385d4668ca",
+        "android_client_info": {
+          "package_name": "com.example.greentime"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwuWOD_QSGKEGzDkihrErhtlzOCW1xLEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
